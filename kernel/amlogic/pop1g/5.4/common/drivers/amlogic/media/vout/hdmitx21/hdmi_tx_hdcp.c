@@ -694,6 +694,18 @@ static void hdcp_notify_rpt_info(struct work_struct *work)
 	hdmitx21_event_notify(HDMITX_KSVLIST, &hdcp_topo);
 }
 
+/* avmute and wait a few ms for TV to take effect */
+static int avmute_ms = 30;
+module_param(avmute_ms, int, 0644);
+MODULE_PARM_DESC(avmute_ms, "for avmute_ms");
+
+/* for debug purpose, clear video mute and
+ *wait a few ms before clear avmute
+ */
+static int vid_mute_ms = 30;
+module_param(vid_mute_ms, int, 0644);
+MODULE_PARM_DESC(vid_mute_ms, "for vid_mute_ms");
+
 static void hdcp_req_reauth_whandler(struct work_struct *work)
 {
 	struct hdcp_t *p_hdcp = container_of((struct delayed_work *)work,
@@ -721,11 +733,38 @@ static void hdcp_req_reauth_whandler(struct work_struct *work)
 		return;
 	}
 	/* firstly need to disable current hdcp auth */
+	/* set avmute, wait for sink side action, and then
+	 * stop hdcp, at last clear avmute. to prevent TV
+	 * display abnormal when detect signal from encryption
+	 * to unencryption.
+	 * hdcp_reauth_dbg == 4 is only for debug purpose
+	 */
 	if (hdcp_reauth_dbg == 1) {
-		//hdev->hwop.cntlmisc(hdev, MISC_AVMUTE_OP, SET_AVMUTE);
+		//hdmitx21_video_mute_op(0, VIDEO_MUTE_PATH_3);
+		hdmitx21_av_mute_op(SET_AVMUTE, AVMUTE_PATH_2);
+		msleep_interruptible(avmute_ms);
 		hdmitx21_disable_hdcp(hdev);
-		//hdev->hwop.cntlmisc(hdev, MISC_AVMUTE_OP, CLR_AVMUTE);
+		//hdmitx21_video_mute_op(1, VIDEO_MUTE_PATH_3);
+		//msleep_interruptible(vid_mute_ms);
+		hdmitx21_av_mute_op(CLR_AVMUTE, AVMUTE_PATH_2);
+	} else if (hdcp_reauth_dbg == 4) {
+		if (hdev->hdcp_mode) {
+			if (p_hdcp->req_reauth_ver == 0 ||
+				p_hdcp->req_reauth_ver == hdev->hdcp_mode) {
+				pr_info("topology not changed, no need hdcp re-auth\n");
+				return;
+			}
+		}
+		hdmitx21_video_mute_op(0, VIDEO_MUTE_PATH_3);
+		mdelay(20);
+		hdmitx21_av_mute_op(SET_AVMUTE, AVMUTE_PATH_2);
+		msleep_interruptible(avmute_ms);
+		hdmitx21_disable_hdcp(hdev);
+		hdmitx21_video_mute_op(1, VIDEO_MUTE_PATH_3);
+		msleep_interruptible(vid_mute_ms);
+		hdmitx21_av_mute_op(CLR_AVMUTE, AVMUTE_PATH_2);
 	}
+
 	if (p_hdcp->req_reauth_ver == 0) {
 		/* auto mode, need to use ds hdcp version */
 		hdmitx21_enable_hdcp(hdev);
@@ -942,9 +981,22 @@ u8 hdmitx_reauth_request(u8 hdcp_version)
 			hdcp_version != 2)
 			return 0;
 
+		/* unmute for stream type:
+		 * there're some special source devices, firstly do
+		 * hdcp2.2 auth with hdmirx side and stream type 1,
+		 * if hdmitx side connect hdcp1.4 TV, will do
+		 * video/audio mute to block conent stream.
+		 * but then the source device switch to hdcp1.4 auth,
+		 * hdmitx side should clear the video/audio mute
+		 * for this case.
+		 */
+		if (p_hdcp->stream_mute) {
+			p_hdcp->stream_mute = false;
+			schedule_delayed_work(&p_hdcp->stream_mute_wk, 0);
+		}
 		p_hdcp->req_reauth_ver = hdcp_version;
 		/* recovery default streamid_type, by default stream type = 0 */
-		hdmitx21_rst_stream_type(p_hdcp);
+		/* hdmitx21_rst_stream_type(p_hdcp); */
 		schedule_delayed_work(&p_hdcp->req_reauth_wk, 0);
 	} else if (update_scene == STREAMTYPE_UPDATE) {
 		/* step1: mute if necessary */
@@ -1429,7 +1481,8 @@ static void hdcptx_send_csm_msg(struct hdcp_t *p_hdcp)
 			p_hdcp->csm_message.seq_num_m = 0;
 		memcpy(&p_hdcp->prev_csm_message, &p_hdcp->csm_message, sizeof(struct hdcp_csm_t));
 	}
-	hdmitx21_rst_stream_type(p_hdcp);
+	/* don't clear the stream type */
+	/* hdmitx21_rst_stream_type(p_hdcp); */
 }
 
 static void hdcp2x_validate_csm_msg(struct hdcp_t *p_hdcp)
@@ -1470,6 +1523,8 @@ static void hdcptx_reset(struct hdcp_t *p_hdcp)
 	p_hdcp->csm_msg_sent = false;
 	p_hdcp->csm_updated = false;
 	p_hdcp->hdcp14_second_part_pass = false;
+	/* recovery default streamid_type, by default stream type = 0 */
+	hdmitx21_rst_stream_type(p_hdcp);
 
 	hdcp_stop_work(&p_hdcp->timer_hdcp_start);
 	hdcp_stop_work(&p_hdcp->timer_hdcp_rcv_auth);

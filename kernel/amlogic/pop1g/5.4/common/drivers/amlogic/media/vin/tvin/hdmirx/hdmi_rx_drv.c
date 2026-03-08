@@ -463,6 +463,7 @@ void hdmirx_dec_close(struct tvin_frontend_s *fe)
 {
 	struct hdmirx_dev_s *devp;
 	struct tvin_parm_s *parm;
+	bool updated;
 
 	/*
 	 * txl:should disable the adc ref signal for audio pll
@@ -482,7 +483,12 @@ void hdmirx_dec_close(struct tvin_frontend_s *fe)
 	latency_info.allm_mode = 0;
 	latency_info.it_content = 0;
 	latency_info.cn_type = 0;
-	hdmitx_update_latency_info(&latency_info);
+	updated = hdmitx_update_latency_info(&latency_info);
+	/* keep 1 frame at least to make sure tx updated
+	 * latency packet completely (24hz)
+	 */
+	if (updated)
+		mdelay(50);
 	/*del_timer_sync(&devp->timer);*/
 	hdmirx_close_port();
 	parm->info.fmt = TVIN_SIG_FMT_NULL;
@@ -508,7 +514,7 @@ int hdmirx_dec_isr(struct tvin_frontend_s *fe, unsigned int hcnt64)
 	devp = container_of(fe, struct hdmirx_dev_s, frontend);
 	parm = &devp->param;
 
-	if (!rx.var.force_pattern) {
+	if (!rx.var.force_pattern && rx.chip_id < CHIP_ID_T7) {
 		/*prevent spurious pops or noise when pw down*/
 		if (rx.state == FSM_SIG_READY) {
 			avmuteflag = rx_get_avmute_sts();
@@ -953,7 +959,8 @@ void hdmirx_get_vsi_info(struct tvin_sig_property_s *prop)
 		prop->hdr10p_info.hdr10p_on = false;
 		last_vsi_state = rx.vs_info_details.vsi_state;
 	}
-	prop->dolby_vision = rx.vs_info_details.dolby_vision_flag;
+	if (rx.pre.colorspace != E_COLOR_YUV420)
+		prop->dolby_vision = rx.vs_info_details.dolby_vision_flag;
 	switch (rx.vs_info_details.vsi_state) {
 	case E_VSI_HDR10PLUS:
 		prop->hdr10p_info.hdr10p_on = rx.vs_info_details.hdr10plus;

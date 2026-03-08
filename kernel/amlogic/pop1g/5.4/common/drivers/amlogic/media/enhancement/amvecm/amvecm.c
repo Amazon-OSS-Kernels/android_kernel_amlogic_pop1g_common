@@ -1834,6 +1834,8 @@ static int cabc_add_hist_proc(struct vframe_s *vf)
 {
 	int *hist;
 	int i;
+	if (!fw_en_get())
+		return 0;
 
 	hist = vf_hist_get();
 
@@ -2001,7 +2003,8 @@ int amvecm_on_vs(struct vframe_s *vf,
 	/* pq latch process */
 	amvecm_video_latch();
 	/*wq for cacb and aad*/
-	cabc_aad_on_vs(vf_state);
+	if (fw_en_get())
+		cabc_aad_on_vs(vf_state);
 	return result;
 }
 EXPORT_SYMBOL(amvecm_on_vs);

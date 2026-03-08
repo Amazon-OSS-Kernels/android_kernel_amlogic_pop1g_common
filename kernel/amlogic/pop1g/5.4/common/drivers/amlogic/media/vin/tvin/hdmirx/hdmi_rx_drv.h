@@ -784,9 +784,10 @@ extern bool hdcp22_esm_reset2;
 extern int esm_recovery_mode;
 extern u32 dbg_pkt;
 
-void hdmitx_update_latency_info(struct tvin_latency_s *latency_info);
-void __attribute__((weak))hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
+bool hdmitx_update_latency_info(struct tvin_latency_s *latency_info);
+bool __attribute__((weak))hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
 {
+	return false;
 }
 
 int rx_set_global_variable(const char *buf, int size);

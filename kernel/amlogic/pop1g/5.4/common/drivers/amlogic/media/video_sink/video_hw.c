@@ -5983,10 +5983,12 @@ static inline void mute_vd1(struct vframe_s *vf)
 	if (!vf)
 		return;
 
-	if (vf->type & VIDTYPE_RGB_444)
-		black_val = (0x0 << 20) | (0x0 << 10) | 0; /* RGB */
-	else
+	if (!(vf->type & VIDTYPE_RGB_444) ||
+	    (is_amdv_on() && get_amdv_src_format(VD1_PATH) == 3 &&
+	     vf->source_type == VFRAME_SOURCE_TYPE_HDMI))
 		black_val = (0x0 << 20) | (0x200 << 10) | 0x200; /* YUV */
+	else
+		black_val = (0x0 << 20) | (0x0 << 10) | 0; /* RGB */
 
 	cur_dev->rdma_func[vpp_index].rdma_wr
 		(VPP_VD1_CLIP_MISC0,

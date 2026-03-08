@@ -9,7 +9,7 @@
 /*#define V2_4_3*/
 
 /*  driver version */
-#define DRIVER_VER "202200823"
+#define DRIVER_VER "202200930"
 
 #include <linux/types.h>
 #include "amdv_pq_config.h"

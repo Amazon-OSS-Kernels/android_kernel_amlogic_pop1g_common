@@ -29,9 +29,6 @@
 #include <linux/amlogic/aml_gpio_consumer.h>
 
 #include <linux/kthread.h>
-#ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
-#include <linux/amlogic/pm.h>
-#endif
 
 #include "../../../usb/host/xhci.h"
 
@@ -60,9 +57,6 @@ struct crg_drd {
 	unsigned		super_speed_support:1;
 	bool		usb_phy_init;
 	bool		usb_suspend;
-#ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
-	struct early_suspend crg_early_suspend;
-#endif
 };
 
 /* -------------------------------------------------------------------------- */
@@ -295,6 +289,105 @@ static int crg_core_init_mode(struct crg_drd *crg)
 
 #define CRG_ALIGN_MASK		(16 - 1)
 
+static int crg_probe(struct platform_device *pdev)
+{
+	struct device *dev = &pdev->dev;
+	struct resource	*res;
+	struct crg_drd *crg;
+	int	ret;
+	void *mem;
+	u32 tmp;
+
+	mem = devm_kzalloc(dev, sizeof(*crg) + CRG_ALIGN_MASK, GFP_KERNEL);
+	if (!mem)
+		return -ENOMEM;
+
+	crg = PTR_ALIGN(mem, CRG_ALIGN_MASK + 1);
+	crg->mem = mem;
+	crg->dev = dev;
+	crg->dr_mode = USB_DR_MODE_HOST;
+
+	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+	if (!res) {
+		dev_err(dev, "missing memory resource\n");
+		return -ENODEV;
+	}
+
+	crg->xhci_resources[0].start = res->start;
+	crg->xhci_resources[0].end = crg->xhci_resources[0].start +
+					CRG_XHCI_REGS_END;
+	crg->xhci_resources[0].flags = res->flags;
+	crg->xhci_resources[0].name = res->name;
+
+	crg->regs = ioremap(res->start, resource_size(res));
+	if (!crg->regs) {
+		dev_err(dev, "ioremap failed\n");
+		return -ENODEV;
+	}
+
+	platform_set_drvdata(pdev, crg);
+
+	ret = crg_core_get_phy(crg);
+	if (ret)
+		goto err0;
+
+	if (!dev->dma_mask) {
+		dev->dma_mask = dev->parent->dma_mask;
+		dev->dma_parms = dev->parent->dma_parms;
+		dma_set_coherent_mask(dev, dev->parent->coherent_dma_mask);
+	}
+
+	pm_runtime_set_active(dev);
+	pm_runtime_use_autosuspend(dev);
+	pm_runtime_set_autosuspend_delay(dev, CRG_DEFAULT_AUTOSUSPEND_DELAY);
+	pm_runtime_enable(dev);
+	ret = pm_runtime_get_sync(dev);
+	if (ret < 0)
+		goto err0;
+
+	pm_runtime_forbid(dev);
+
+	ret = crg_core_init(crg);
+	if (ret) {
+		dev_err(dev, "failed to initialize core\n");
+		goto err0;
+	}
+
+	if (crg->super_speed_support)
+		crg->maximum_speed = USB_SPEED_SUPER;
+	else
+		crg->maximum_speed = USB_SPEED_HIGH;
+
+	/* Check the maximum_speed parameter */
+	switch (crg->maximum_speed) {
+	case USB_SPEED_LOW:
+	case USB_SPEED_FULL:
+	case USB_SPEED_HIGH:
+		break;
+	case USB_SPEED_SUPER:
+		tmp = CRG_U3DC_CFG0_MAXSPEED_SS;
+		writel(tmp, crg->regs + 0x2410);
+	case USB_SPEED_SUPER_PLUS:
+		break;
+	default:
+		dev_err(dev, "invalid maximum_speed parameter %d\n",
+			crg->maximum_speed);
+		break;
+	}
+
+	ret = crg_core_init_mode(crg);
+	if (ret)
+		goto err0;
+
+	pm_runtime_put(dev);
+
+	return 0;
+
+err0:
+	iounmap(crg->regs);
+	return ret;
+}
+
 static void crg_shutdown(struct platform_device *pdev)
 {
 	struct crg_drd     *crg = platform_get_drvdata(pdev);
@@ -470,149 +563,6 @@ static int crg_resume(struct device *dev)
 	return 0;
 }
 #endif /* CONFIG_PM_SLEEP */
-
-#ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
-static void crg_early_suspend(struct early_suspend *h)
-{
-	struct crg_drd	*crg = (struct crg_drd *)h->param;
-	struct device *dev;
-	int		ret;
-
-	crg->usb_suspend = 1;
-	ret = crg_suspend_common(crg);
-	if (ret)
-		return;
-
-	dev = crg->dev;
-	pinctrl_pm_select_sleep_state(dev);
-}
-
-static void crg_early_resume(struct early_suspend *h)
-{
-	struct crg_drd	*crg = (struct crg_drd *)h->param;
-	struct device *dev;
-	int		ret;
-
-	crg->usb_suspend = 0;
-	dev = crg->dev;
-
-	pinctrl_pm_select_default_state(dev);
-
-	ret = crg_resume_common(crg);
-	if (ret)
-		return;
-
-	pm_runtime_disable(dev);
-	pm_runtime_set_active(dev);
-	pm_runtime_enable(dev);
-}
-#endif
-
-static int crg_probe(struct platform_device *pdev)
-{
-	struct device *dev = &pdev->dev;
-	struct resource	*res;
-	struct crg_drd *crg;
-	int	ret;
-	void *mem;
-	u32 tmp;
-
-	mem = devm_kzalloc(dev, sizeof(*crg) + CRG_ALIGN_MASK, GFP_KERNEL);
-	if (!mem)
-		return -ENOMEM;
-
-	crg = PTR_ALIGN(mem, CRG_ALIGN_MASK + 1);
-	crg->mem = mem;
-	crg->dev = dev;
-	crg->dr_mode = USB_DR_MODE_HOST;
-
-	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
-	if (!res) {
-		dev_err(dev, "missing memory resource\n");
-		return -ENODEV;
-	}
-
-	crg->xhci_resources[0].start = res->start;
-	crg->xhci_resources[0].end = crg->xhci_resources[0].start +
-					CRG_XHCI_REGS_END;
-	crg->xhci_resources[0].flags = res->flags;
-	crg->xhci_resources[0].name = res->name;
-
-	crg->regs = ioremap(res->start, resource_size(res));
-	if (!crg->regs) {
-		dev_err(dev, "ioremap failed\n");
-		return -ENODEV;
-	}
-
-	platform_set_drvdata(pdev, crg);
-
-	ret = crg_core_get_phy(crg);
-	if (ret)
-		goto err0;
-
-	if (!dev->dma_mask) {
-		dev->dma_mask = dev->parent->dma_mask;
-		dev->dma_parms = dev->parent->dma_parms;
-		dma_set_coherent_mask(dev, dev->parent->coherent_dma_mask);
-	}
-
-	pm_runtime_set_active(dev);
-	pm_runtime_use_autosuspend(dev);
-	pm_runtime_set_autosuspend_delay(dev, CRG_DEFAULT_AUTOSUSPEND_DELAY);
-	pm_runtime_enable(dev);
-	ret = pm_runtime_get_sync(dev);
-	if (ret < 0)
-		goto err0;
-
-	pm_runtime_forbid(dev);
-
-	ret = crg_core_init(crg);
-	if (ret) {
-		dev_err(dev, "failed to initialize core\n");
-		goto err0;
-	}
-
-	if (crg->super_speed_support)
-		crg->maximum_speed = USB_SPEED_SUPER;
-	else
-		crg->maximum_speed = USB_SPEED_HIGH;
-
-	/* Check the maximum_speed parameter */
-	switch (crg->maximum_speed) {
-	case USB_SPEED_LOW:
-	case USB_SPEED_FULL:
-	case USB_SPEED_HIGH:
-		break;
-	case USB_SPEED_SUPER:
-		tmp = CRG_U3DC_CFG0_MAXSPEED_SS;
-		writel(tmp, crg->regs + 0x2410);
-	case USB_SPEED_SUPER_PLUS:
-		break;
-	default:
-		dev_err(dev, "invalid maximum_speed parameter %d\n",
-			crg->maximum_speed);
-		break;
-	}
-
-	ret = crg_core_init_mode(crg);
-	if (ret)
-		goto err0;
-
-	pm_runtime_put(dev);
-#ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
-	crg->crg_early_suspend.level = EARLY_SUSPEND_LEVEL_DISABLE_FB;
-	crg->crg_early_suspend.suspend = crg_early_suspend;
-	crg->crg_early_suspend.resume = crg_early_resume;
-	crg->crg_early_suspend.param = crg;
-	register_early_suspend(&crg->crg_early_suspend);
-#endif
-
-	return 0;
-
-err0:
-	iounmap(crg->regs);
-	return ret;
-}
 
 static const struct dev_pm_ops crg_dev_pm_ops = {
 	SET_SYSTEM_SLEEP_PM_OPS(crg_suspend, crg_resume)

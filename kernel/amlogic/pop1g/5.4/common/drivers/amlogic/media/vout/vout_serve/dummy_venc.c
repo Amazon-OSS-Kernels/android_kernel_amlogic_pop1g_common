@@ -208,12 +208,12 @@ static void dummy_encp_venc_set(void)
 		vout_vcbus_write(ENCP_VIDEO_MODE, 0x8000);
 		vout_vcbus_write(ENCP_VIDEO_MODE_ADV, 0x0418);
 
-		vout_vcbus_write(ENCP_VIDEO_MAX_PXCNT, 951);
-		vout_vcbus_write(ENCP_VIDEO_MAX_LNCNT, 524);
+		vout_vcbus_write(ENCP_VIDEO_MAX_PXCNT, 2099);
+		vout_vcbus_write(ENCP_VIDEO_MAX_LNCNT, 1124);
 		vout_vcbus_write(ENCP_VIDEO_HAVON_BEGIN, 80);
-		vout_vcbus_write(ENCP_VIDEO_HAVON_END, 799);
+		vout_vcbus_write(ENCP_VIDEO_HAVON_END, 1999);
 		vout_vcbus_write(ENCP_VIDEO_VAVON_BLINE, 22);
-		vout_vcbus_write(ENCP_VIDEO_VAVON_ELINE, 501);
+		vout_vcbus_write(ENCP_VIDEO_VAVON_ELINE, 1101);
 
 		vout_vcbus_write(ENCP_VIDEO_HSO_BEGIN, 0);
 		vout_vcbus_write(ENCP_VIDEO_HSO_END,   20);
@@ -888,16 +888,16 @@ static struct vinfo_s dummy_encl_vinfo = {
 	.name              = "dummy_l",
 	.mode              = VMODE_DUMMY_ENCL,
 	.frac              = 0,
-	.width             = 720,
-	.height            = 480,
-	.field_height      = 480,
-	.aspect_ratio_num  = 4,
-	.aspect_ratio_den  = 3,
-	.sync_duration_num = 50,
+	.width             = 1920,
+	.height            = 1080,
+	.field_height      = 1080,
+	.aspect_ratio_num  = 16,
+	.aspect_ratio_den  = 9,
+	.sync_duration_num = 10,
 	.sync_duration_den = 1,
 	.video_clk         = 25000000,
-	.htotal            = 952,
-	.vtotal            = 525,
+	.htotal            = 2200,
+	.vtotal            = 1125,
 	.viu_color_fmt     = COLOR_FMT_RGB444,
 	.viu_mux           = VIU_MUX_ENCL,
 	.vout_device       = NULL,

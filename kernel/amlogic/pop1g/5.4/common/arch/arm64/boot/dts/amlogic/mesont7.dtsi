@@ -328,7 +328,6 @@
 			<0x0 0xfe034634 0x0 0x4>, /* dmc0_asr */
 			<0x0 0xfe036634 0x0 0x4>; /* dmc1_asr */
 		dmc_asr_value = <0xfffe00>;
-		usb_power_on-gpios = <&gpio   GPIOX_16  GPIO_ACTIVE_HIGH>;
 	};
 
 	aml_reboot {

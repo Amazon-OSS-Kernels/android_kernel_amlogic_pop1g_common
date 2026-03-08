@@ -41,6 +41,7 @@
 #define RESMAN_VERSION         (3)
 #define SINGLE_SIZE           (64)
 #define EXT_MAX_SIZE     (64 * 1024)
+#define STR_MAX_SIZE     (32)
 #define EXTCONFIGNAME "/vendor/etc/resman.json"
 #define EXTCONFIGNAMELIX "/etc/resman.json"
 #define EXTCONFIGCUSTOMNAME "/vendor/etc/resmanext.json"
@@ -1840,6 +1841,36 @@ static long resman_ioctl_checksupportres(struct resman_session *sess,
 	return r;
 }
 
+static long resman_ioctl_load_res(struct resman_session *sess,
+				 unsigned long para)
+{
+	long r = 0;
+	struct res_item __user *argp = (void __user *)para;
+	struct res_item item;
+	int arglen = 0;
+	char *itemarg = NULL;
+
+	mutex_lock(&resource_lock);
+	item.name[sizeof(item.name) - 1] = '\0';
+	item.arg[sizeof(item.arg) - 1] = '\0';
+	if (copy_from_user((void *)&item, argp, sizeof(item))) {
+		dprintk(1, "load res FAIL!!\n");
+	} else {
+		item.name[sizeof(item.name) - 1] = '\0';
+		item.arg[sizeof(item.arg) - 1] = '\0';
+		if (strlen(item.name) > 0 && strlen(item.name) < STR_MAX_SIZE) {
+			if (strlen(item.arg) > 0 && strlen(item.arg) < STR_MAX_SIZE)
+				arglen = strlen(item.arg);
+			if (arglen > 0 && arglen < STR_MAX_SIZE)
+				itemarg = item.arg;
+			if (!resman_create_resource(item.name, item.type, itemarg))
+				r = -1;
+		}
+	}
+	mutex_unlock(&resource_lock);
+	return r;
+}
+
 static long resman_ioctl_release_all(struct resman_session *sess,
 				     unsigned long para)
 {
@@ -1857,7 +1888,11 @@ static long resman_ioctl_release_all(struct resman_session *sess,
 }
 
 #define APPEND_ATTR_BUF(format, args...) { \
-	size += snprintf(buf + size, PAGE_SIZE - size, format, args); \
+	(PAGE_SIZE - size > 256) ? \
+	(s = snprintf(buf + size, PAGE_SIZE - size, format, args)) : (s = -1) ; \
+	(s > 0) ?  (size += s) : (s = -1); \
+	if (s == -1) \
+		goto needexit; \
 }
 
 static ssize_t usage_show(struct class *class,
@@ -1868,7 +1903,7 @@ static ssize_t usage_show(struct class *class,
 	struct resman_resource *resource;
 	struct resman_session *sess;
 	ssize_t size = 0;
-	int i, j;
+	int i, j, s = 0;
 
 	mutex_lock(&resource_lock);
 	j = 0;
@@ -1917,9 +1952,10 @@ static ssize_t usage_show(struct class *class,
 				sess->tgid,
 				sess->pid)
 	}
+	APPEND_ATTR_BUF("%s", "\n")
+needexit :
 	mutex_unlock(&sessions_lock);
 	mutex_unlock(&resource_lock);
-	APPEND_ATTR_BUF("%s", "\n")
 	return size;
 }
 
@@ -1928,12 +1964,12 @@ static ssize_t config_show(struct class *class,
 			   char *buf)
 {
 	ssize_t size = 0;
+	int s = 0;
 	if (resman_configs)
 		APPEND_ATTR_BUF("%s\n", resman_configs)
+needexit :
 	return size;
 }
-
-#undef APPEND_ATTR_BUF
 
 static ssize_t config_store(struct class *class,
 			    struct class_attribute *attr,
@@ -1996,6 +2032,40 @@ static ssize_t ver_show(struct class *class,
 	sprintf(buf, "%d\n", RESMAN_VERSION);
 	return RESMAN_VERSION;
 }
+
+static ssize_t res_show(struct class *class,
+			   struct class_attribute *attr,
+			   char *buf)
+{
+	ssize_t size = 0;
+	int s = 0;
+	struct list_head *pos1, *tmp1;
+	struct resman_resource *resource;
+
+	mutex_lock(&resource_lock);
+	APPEND_ATTR_BUF("%-32s", "name")
+	APPEND_ATTR_BUF("%-10s\n", "avail")
+	list_for_each_safe(pos1, tmp1, &resources_head) {
+		resource = list_entry(pos1, struct resman_resource, list);
+		APPEND_ATTR_BUF("%-32s", resource->name)
+		if (resource->type == RESMAN_TYPE_COUNTER)
+			APPEND_ATTR_BUF("%d", resource->d.counter.avail)
+		else if (resource->type == RESMAN_TYPE_CODEC_MM)
+			APPEND_ATTR_BUF("total%d uhd%d fhd%d secure%d, counts%d countnon%d",
+				resource->d.codec_mm.total, resource->d.codec_mm.uhd,
+				resource->d.codec_mm.fhd, resource->d.codec_mm.secure,
+				resource->d.codec_mm.counter_secure.counter,
+				resource->d.codec_mm.counter_nonsecure.counter)
+		else if (resource->type == RESMAN_TYPE_CAPACITY_SIZE)
+			APPEND_ATTR_BUF("%d", resource->d.capacity.total)
+		APPEND_ATTR_BUF("%s", "\n")
+	}
+needexit:
+	mutex_unlock(&resource_lock);
+	return size;
+}
+
+#undef APPEND_ATTR_BUF
 
 /* ------------------------------------------------------------------
  * File operations for the device
@@ -2083,6 +2153,9 @@ long resman_ioctl(struct file *filp, unsigned int cmd, unsigned long para)
 	case RESMAN_IOC_RELEASE_ALL:
 		retval = resman_ioctl_release_all(sess, para);
 		break;
+	case RESMAN_IOC_LOAD_RES:
+		retval = resman_ioctl_load_res(sess, para);
+		break;
 	default:
 		retval = -EINVAL;
 		break;
@@ -2138,6 +2211,7 @@ static struct class_attribute resman_class_attrs[] = {
 	__ATTR_RW(config),
 	__ATTR_RO(ver),
 	__ATTR_RW(extconfig),
+	__ATTR_RO(res),
 	__ATTR_NULL
 };
 

@@ -22,10 +22,15 @@
 #define DEFAULT_STREAM_TYPE 0
 #define VIDEO_MUTE_PATH_1 0x8000000 //mute by vid_mute sysfs node
 #define VIDEO_MUTE_PATH_2 0x4000000 //mute by stream type 1
+#define VIDEO_MUTE_PATH_3 0x2000000 //mute by rx request auth
 
 #define AUDIO_MUTE_PATH_1 0x8000000 //mute by audio module
 #define AUDIO_MUTE_PATH_2 0x4000000 //mute by aud_mote sysfs node
 #define AUDIO_MUTE_PATH_3 0x2000000 //mute by stream type 1
+#define AUDIO_MUTE_PATH_4 0x1000000 //mute by rx request auth
+
+#define AVMUTE_PATH_1 0x80 //mute by avmute sysfs node
+#define AVMUTE_PATH_2 0x40 //mute by upstream side request re-auth
 
 #define HDCPTX_IOOPR		0x820000ab
 enum hdcptx_oprcmd {
@@ -267,4 +272,5 @@ extern unsigned long streamtype_dbg;
 extern unsigned long en_fake_rcv_id;
 bool hdmitx21_edid_only_support_sd(struct hdmitx_dev *hdev);
 bool is_4k_sink(struct hdmitx_dev *hdev);
+void hdmitx21_av_mute_op(u32 flag, unsigned int path);
 #endif /* __HDMI_TX_H__ */

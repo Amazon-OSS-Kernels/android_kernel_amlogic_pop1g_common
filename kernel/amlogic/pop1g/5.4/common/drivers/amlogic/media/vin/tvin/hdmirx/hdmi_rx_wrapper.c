@@ -2703,7 +2703,8 @@ void hdmirx_open_port(enum tvin_port_e port)
 	if (hdmirx_repeat_support()) {
 		if (pre_port != rx.port)
 			rx.hdcp.stream_type = 0;
-		hdmitx_reauth_request(rx.hdcp.stream_type | UPSTREAM_ACTIVE);
+		else if (rx.hdcp.hdcp_version == HDCP_VER_22)
+			hdmitx_reauth_request(rx.hdcp.stream_type | UPSTREAM_ACTIVE);
 	}
 		//rx.hdcp.repeat = repeat_plug;
 	//else
@@ -3326,6 +3327,7 @@ void rx_main_state_machine(void)
 			rx.aud_sr_stable_cnt = 0;
 			rx.aud_sr_unstable_cnt = 0;
 			rx.clk.cable_clk = 0;
+			rx.hdcp.stream_type = 0;
 			esd_phy_rst_cnt = 0;
 			rx_esm_reset(0);
 			break;
@@ -3356,6 +3358,7 @@ void rx_main_state_machine(void)
 				rx.aud_sr_stable_cnt = 0;
 				rx.aud_sr_unstable_cnt = 0;
 				rx.clk.cable_clk = 0;
+				rx.hdcp.stream_type = 0;
 				esd_phy_rst_cnt = 0;
 				rx_esm_reset(0);
 				break;
@@ -4048,8 +4051,8 @@ void hdmirx_timer_handler(struct timer_list *t)
 	}
 	rx_5v_monitor();
 	rx_dw_edid_monitor();
-	rx_clkmsr_monitor();
 	if (rx.open_fg) {
+		rx_clkmsr_monitor();
 		rx_nosig_monitor();
 		rx_cable_clk_monitor();
 		rx_check_repeat();

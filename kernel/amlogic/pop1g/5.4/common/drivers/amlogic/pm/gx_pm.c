@@ -31,7 +31,6 @@
 #include "vad_power.h"
 #include <linux/syscore_ops.h>
 #include <linux/time64.h>
-#include <linux/of_gpio.h>
 
 #undef pr_fmt
 #define pr_fmt(fmt) "gxbb_pm: " fmt
@@ -42,8 +41,6 @@ static DEFINE_MUTEX(early_suspend_lock);
 static DEFINE_MUTEX(sysfs_trigger_lock);
 static LIST_HEAD(early_suspend_handlers);
 
-#define OWNER_NAME	"gxbb_pm"
-
 /* In order to handle legacy early_suspend driver,
  * here we export sysfs interface
  * for user space to write /sys/power/early_suspend_trigger to trigger
@@ -53,31 +50,11 @@ static LIST_HEAD(early_suspend_handlers);
  */
 unsigned int sysfs_trigger;
 unsigned int early_suspend_state;
-static int usb_power_pin;
 bool is_clr_exit_reg;
 /*
  * Avoid run early_suspend/late_resume repeatly.
  */
 unsigned int already_early_suspend;
-
-bool usb_host_mode;
-static char usb_mode_string[2] = "0";
-static int get_usb_mode(char *s)
-{
-	if (s != NULL) {
-		sprintf(usb_mode_string, "%s", s);
-	} else {
-		pr_info("%s: not found otg_device param\n", __func__);
-		usb_host_mode = 0;
-		return 0;
-	}
-	if (strcmp(usb_mode_string, "0") == 0)
-		usb_host_mode = 1;
-	else
-		usb_host_mode = 0;
-	return 0;
-}
-__setup("otg_device=", get_usb_mode);
 
 void register_early_suspend(struct early_suspend *handler)
 {
@@ -131,8 +108,6 @@ static inline void early_suspend(void)
 	if (dmc_asr_reg[1] && dmc_asr_value)
 		writel_relaxed(dmc_asr_value, dmc_asr_reg[1]);
 
-	if (usb_host_mode)
-		gpio_direction_output(usb_power_pin, 0);
 	pr_info("%s: done\n", __func__);
 
 end_early_suspend:
@@ -149,8 +124,6 @@ static inline void late_resume(void)
 		writel(0, dmc_asr_reg[0]);
 	if (dmc_asr_reg[1])
 		writel(0, dmc_asr_reg[1]);
-	if (usb_host_mode)
-		gpio_direction_output(usb_power_pin, 1);
 
 	if (already_early_suspend)
 		already_early_suspend = 0;
@@ -521,8 +494,6 @@ static int meson_pm_probe(struct platform_device *pdev)
 {
 	unsigned int irq_pwrctrl;
 	struct pm_data *p_data;
-	const char *value;
-	int ret;
 	int err;
 
 	pr_info("enter %s!\n", __func__);
@@ -550,14 +521,6 @@ static int meson_pm_probe(struct platform_device *pdev)
 	if (of_property_read_u32(pdev->dev.of_node,
 		"dmc_asr_value", &dmc_asr_value)) {
 		dmc_asr_value = 0;
-	}
-	ret = of_property_read_string(pdev->dev.of_node, "usb_power_on-gpios", &value);
-	if (!ret) {
-		usb_power_pin = of_get_named_gpio_flags(pdev->dev.of_node, "usb_power_on-gpios", 0, NULL);
-		if (usb_power_pin > 0)
-			gpio_request(usb_power_pin, OWNER_NAME);
-	} else {
-		pr_info("%s not found usb 5v power on pin\n", __func__);
 	}
 
 	err = class_register(&meson_pm_class);

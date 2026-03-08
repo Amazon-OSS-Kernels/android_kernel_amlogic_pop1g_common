@@ -55,6 +55,7 @@
 #include <drm/amlogic/meson_drm_bind.h>
 #include <linux/amlogic/scpi_protocol.h>
 #include <../../vin/tvin/tvin_global.h>
+#include <../../vin/tvin/hdmirx/hdmi_rx_repeater.h>
 
 #define HDMI_TX_COUNT 32
 #define HDMI_TX_POOL_NUM  6
@@ -3638,16 +3639,22 @@ static ssize_t ll_user_mode_store(struct device *dev,
 	}
 	return count;
 }
+
 /* for game console-> hdmirx -> hdmitx -> TV
  * interface for hdmirx module
+ * ret: false if not update, true if updated
  */
-void hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
+bool hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
 {
 	struct hdmitx_dev *hdev = get_hdmitx21_device();
 	bool it_content = false;
+	/* when switch between hdmirx source(ALLM) and hdmitx home(non-ALLM),
+	 * the ALLM/1.4 Game will change, need to mute before change
+	 */
+	bool video_mute = false;
 
 	if (!latency_info)
-		return;
+		return false;
 
 	pr_info("%s: ll_enabled_in_auto_mode: %d, ll_user_set_mode:%d\n",
 		__func__, hdev->ll_enabled_in_auto_mode, hdev->ll_user_set_mode);
@@ -3658,11 +3665,16 @@ void hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
 			latency_info->allm_mode,
 			latency_info->it_content,
 			latency_info->cn_type);
-		return;
+		return false;
 	}
 	pr_info("%s: allm_mode: %d, it_content: %d, cn_type: %d\n",
 		__func__, latency_info->allm_mode, latency_info->it_content, latency_info->cn_type);
-
+	if (hdev->allm_mode == latency_info->allm_mode &&
+		hdev->it_content == latency_info->it_content &&
+		hdev->ct_mode == latency_info->cn_type) {
+		pr_info("%s: latency_info not changed, exit\n");
+		return false;
+	}
 	/* refer to allm_mode_store() */
 	if (latency_info->allm_mode) {
 		if (hdev->rxcap.allm) {
@@ -3670,8 +3682,13 @@ void hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
 			//	(hdev->rxcap.ifdb_present && hdev->rxcap.additional_vsif_num < 1)) {
 			//	pr_info("%s: DV enabled, but ifdb_present: %d, additional_vsif_num: %d\n",
 			//		__func__, hdev->rxcap.ifdb_present, hdev->rxcap.additional_vsif_num);
-			//	return;
+			//	return false;
 			//}
+			if (!get_rx_active_sts()) {
+				video_mute = true;
+				//hdmitx21_video_mute_op(0, VIDEO_MUTE_PATH_4);
+				hdev->hwop.cntlconfig(hdev, CONF_VIDEO_MUTE_OP, VIDEO_MUTE);
+			}
 			hdev->allm_mode = 1;
 			pr_info("%s: enabling ALLM\n", __func__);
 			hdmitx21_construct_vsif(hdev, VT_ALLM, 1, NULL);
@@ -3680,6 +3697,11 @@ void hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
 			hdev->hwop.cntlconfig(hdev, CONF_CT_MODE, SET_CT_OFF);
 		}
 	} else {
+		if (!get_rx_active_sts()) {
+			video_mute = true;
+			//hdmitx21_video_mute_op(0, VIDEO_MUTE_PATH_4);
+			hdev->hwop.cntlconfig(hdev, CONF_VIDEO_MUTE_OP, VIDEO_MUTE);
+		}
 		/* disable ALLM firstly */
 		if (hdev->allm_mode == 1) {
 			hdev->allm_mode = 0;
@@ -3720,6 +3742,7 @@ void hdmitx_update_latency_info(struct tvin_latency_s *latency_info)
 				SET_CT_OFF | it_content << 4);
 		}
 	}
+	return true;
 }
 EXPORT_SYMBOL(hdmitx_update_latency_info);
 
@@ -3999,6 +4022,30 @@ static ssize_t dv_cap2_show(struct device *dev,
 	return _show_dv_cap(dev, attr, buf, dv2);
 }
 
+static DEFINE_MUTEX(avmute_mutex);
+void hdmitx21_av_mute_op(u32 flag, unsigned int path)
+{
+	struct hdmitx_dev *hdev = get_hdmitx21_device();
+	static unsigned int avmute_path;
+
+	mutex_lock(&avmute_mutex);
+	if (flag == SET_AVMUTE) {
+		avmute_path |= path;
+		pr_info("%s: AVMUTE path=0x%x\n", __func__, path);
+		hdev->hwop.cntlmisc(hdev, MISC_AVMUTE_OP, SET_AVMUTE);
+	} else if (flag == CLR_AVMUTE) {
+		avmute_path &= ~path;
+		/* unmute only if none of the paths are muted */
+		if (avmute_path == 0) {
+			pr_info("%s: AV UNMUTE path=0x%x\n", __func__, path);
+			hdev->hwop.cntlmisc(hdev, MISC_AVMUTE_OP, CLR_AVMUTE);
+		}
+	} else if (flag == OFF_AVMUTE) {
+		hdev->hwop.cntlmisc(hdev, MISC_AVMUTE_OP, OFF_AVMUTE);
+	}
+	mutex_unlock(&avmute_mutex);
+}
+
 /*
  *  1: set avmute
  * -1: clear avmute
@@ -4009,13 +4056,10 @@ static ssize_t avmute_store(struct device *dev,
 			    const char *buf, size_t count)
 {
 	int cmd = OFF_AVMUTE;
-	struct hdmitx_dev *hdev = get_hdmitx21_device();
 	static int mask0;
 	static int mask1;
-	static DEFINE_MUTEX(avmute_mutex);
 
 	pr_info("%s %s\n", __func__, buf);
-	mutex_lock(&avmute_mutex);
 	if (strncmp(buf, "-1", 2) == 0) {
 		cmd = CLR_AVMUTE;
 		mask0 = -1;
@@ -4040,8 +4084,7 @@ static ssize_t avmute_store(struct device *dev,
 		cmd = SET_AVMUTE;
 	else if ((mask0 == -1) && (mask1 == -1))
 		cmd = CLR_AVMUTE;
-	hdev->hwop.cntlmisc(hdev, MISC_AVMUTE_OP, cmd);
-	mutex_unlock(&avmute_mutex);
+	hdmitx21_av_mute_op(cmd, AVMUTE_PATH_1);
 
 	return count;
 }
