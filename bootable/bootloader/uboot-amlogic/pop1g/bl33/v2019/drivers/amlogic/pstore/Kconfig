@@ -1,0 +1,26 @@
+config MESON_PSTORE
+    bool "Amlogic Persistent Storage data for kernel get"
+    default n
+
+config PSTORE_UBOOT_LOG
+    bool "uboot log store ddr for get kernel"
+    depends on MESON_PSTORE
+    default n
+
+config UBOOT_LOG_ADDR
+    hex "uboot log start addr"
+    depends on PSTORE_UBOOT_LOG
+    default 0
+    help
+      this addr is store uboot log for kernel get
+      the addr should be match with kernel. kernel
+      can not get right data if not match.
+
+config UBOOT_LOG_SIZE
+    hex "uboot log size"
+    depends on PSTORE_UBOOT_LOG
+    default 0
+    help
+      this size is for uboot log space for kenel get
+      the size should be match with kernel. kernel
+      can not get integrity log if not match
