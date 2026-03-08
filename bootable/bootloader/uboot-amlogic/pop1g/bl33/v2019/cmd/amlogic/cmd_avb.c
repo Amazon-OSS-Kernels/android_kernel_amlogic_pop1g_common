@@ -254,28 +254,66 @@ static AvbIOResult validate_vbmeta_public_key(AvbOps *ops, const uint8_t *public
 	}
 #endif
 
-	key.size = 0;
-	keybuf = (char *)malloc(AVB_CUSTOM_KEY_LEN_MAX);
-	if (keybuf) {
-		memset(keybuf, 0, AVB_CUSTOM_KEY_LEN_MAX);
-		size = store_part_size(partition);
-		if (size != 1) {
-			if (store_read((const char *)partition,
-						size - AVB_CUSTOM_KEY_LEN_MAX,
-						AVB_CUSTOM_KEY_LEN_MAX,
-						(unsigned char *)keybuf) >= 0)  {
-				memcpy(&key, keybuf, sizeof(AvbKey_t));
+	/*
+	 * disable AVB custom key and test key
+	 * if device secure boot enabled
+	 */
+	if (!IS_FEAT_BOOT_VERIFY()) {
+		key.size = 0;
+		keybuf = (char *)malloc(AVB_CUSTOM_KEY_LEN_MAX);
+		if (keybuf) {
+			memset(keybuf, 0, AVB_CUSTOM_KEY_LEN_MAX);
+			size = store_part_size(partition);
+			if (size != 1) {
+				if (store_read((const char *)partition,
+							size - AVB_CUSTOM_KEY_LEN_MAX,
+							AVB_CUSTOM_KEY_LEN_MAX,
+							(unsigned char *)keybuf) >= 0)  {
+					memcpy(&key, keybuf, sizeof(AvbKey_t));
+				}
 			}
 		}
-	}
 
-	if (keybuf && (strncmp(keybuf, "AVBK", 4) == 0)) {
-		printf("AVB2 verify with avb_custom_key\n");
-		if (key.size == public_key_length &&
-			!avb_safe_memcmp(public_key_data,
-			keybuf + sizeof(AvbKey_t), public_key_length)) {
-			*out_is_trusted = true;
-			ret = AVB_IO_RESULT_OK;
+		if (keybuf && (strncmp(keybuf, "AVBK", 4) == 0)) {
+			printf("AVB2 verify with avb_custom_key\n");
+			if (key.size == public_key_length &&
+				!avb_safe_memcmp(public_key_data,
+				keybuf + sizeof(AvbKey_t), public_key_length)) {
+				*out_is_trusted = true;
+				ret = AVB_IO_RESULT_OK;
+			}
+		} else {
+#ifdef UFBL_FEATURE_SECURE_BOOT
+			AvbRSAPublicKeyHeader *key_hdr = (AvbRSAPublicKeyHeader *)public_key_data;
+			uint8_t *pubk = (uint8_t *)(public_key_data + sizeof(AvbRSAPublicKeyHeader));
+			uint32_t pubk_sz = avb_htobe32(key_hdr->key_num_bits) / 8;
+
+			printf("AVB2 verify with avbkey :%d\n", pubk_sz);
+			if (avb_safe_memcmp((void *)g_avb_rel_key, (void *)pubk, pubk_sz) == 0) {
+				*out_is_trusted = true;
+				ret = AVB_IO_RESULT_OK;
+			} else if (memcmp((void *)g_avb_key, (void *)pubk, pubk_sz) == 0) {
+				if (is_locked_production_device()) {
+					printf("dev key not allowed on locked production device!\n");
+				} else {
+					*out_is_trusted = true;
+					ret = AVB_IO_RESULT_OK;
+				}
+			}
+#else
+			/**
+			 * When the custom key is set and the device is in the LOCKED state
+			 * it will boot images signed with both the built-in key as well as the custom key
+			 */
+			printf("AVB2 verify with default kpub:%d, vbmeta kpub:%ld\n",
+					avb2_kpub_default_len, public_key_length);
+			if (avb2_kpub_default_len == public_key_length &&
+				!avb_safe_memcmp(public_key_data,
+				avb2_kpub_default, public_key_length)) {
+				*out_is_trusted = true;
+				ret = AVB_IO_RESULT_OK;
+			}
+#endif
 		}
 	} else {
 #ifdef UFBL_FEATURE_SECURE_BOOT

@@ -8,6 +8,7 @@
 #define LOCK 1
 
 static int amp_lock_init(amp_lock *lock);
+static struct ring_buffer_operator ring_buf_opr;
 int amp_lock_obtain(amp_lock *lock, int self);
 int amp_lock_release(amp_lock *lock, int self);
 
@@ -71,80 +72,164 @@ int unlock(void)
 	return 0;
 }
 
-struct ring_buffer * init_ring_buffer(unsigned char * buffer, unsigned int size)
+static void init_ring_buffer_operator(struct ring_buffer_operator *rbo,
+		unsigned int size)
 {
-	struct ring_buffer * b = (struct ring_buffer *)buffer;
-
-	if (!b || size < sizeof (struct ring_buffer))
-		return NULL;
-	if (b->magic == MAGIC)
-		return b;
-
-	b->magic = MAGIC;
-	b->size = size - sizeof (struct ring_buffer) + 4;
-	b->head = 0;
-	b->tail = 0;
-	b->len  = 0;
-	amp_lock_init(&b->lock);
-	return b;
+	rbo->magic = MAGIC;
+	rbo->size = size - sizeof (struct ring_buffer) + 4;
+	rbo->head = 0;
+	rbo->tail = 0;
+	rbo->len  = 0;
 }
 
-unsigned int read_ring_buffer(struct ring_buffer *rb, unsigned char *buffer, unsigned int size)
+static int update_ring_buffer(struct ring_buffer *rb,
+		struct ring_buffer_operator *rbo)
 {
-	unsigned int count,rlen;
+	if (!rb || !rbo)
+		return 1;
+	if (rbo->head >= rbo->size)
+		return 1;
+	if (rbo->len > rbo->size)
+		return 1;
 
-	if (!rb || rb->magic != MAGIC || rb->len == 0)
-		return 0;
+	rb->head = rbo->head;
+	rb->len = rbo->len;
 
-	count = 0;
+	return 0;
+}
+
+static int get_ring_buffer_operator(struct ring_buffer_operator *rbo,
+		struct ring_buffer *rb)
+{
+	unsigned int head;
+	unsigned int len;
+
+	if (!rbo || !rb)
+		return 1;
+	if (rbo->magic != MAGIC || rb->magic != MAGIC)
+		return 1;
+	if (rb->size != rbo->size)
+		return 1;
+
+	/* This step prevent potential time-of-check/time-of-use issue */
+	head = rb->head;
+	len = rb->len;
+
+	/* Do local variable validation */
+	if (head >= rbo->size)
+		return 1;
+	if (len > rbo->size)
+		return 1;
+
+	rbo->head = head;
+	rbo->len = len;
+
+	return 0;
+}
+
+struct ring_buffer * init_ring_buffer(unsigned char * buffer,
+		unsigned int size)
+{
+	struct ring_buffer *rb = (struct ring_buffer *)buffer;
+	struct ring_buffer_operator *rbo = &ring_buf_opr;
+
+	if (!rb || size < sizeof (struct ring_buffer))
+		return NULL;
+	if (rb->magic == MAGIC)
+		return rb;
+
+	rb->magic = MAGIC;
+	rb->size = size - sizeof (struct ring_buffer) + 4;
+	rb->head = 0;
+	rb->len  = 0;
+	amp_lock_init(&rb->lock);
+	init_ring_buffer_operator(rbo, size);
+	return rb;
+}
+
+unsigned int read_ring_buffer(struct ring_buffer *rb,
+		unsigned char *buffer, unsigned int size)
+{
+	unsigned int count;
+	unsigned int rlen;
+	int ret;
+	struct ring_buffer_operator *rbo = &ring_buf_opr;
+
 	amp_lock_obtain(&rb->lock, ARM_CPU);
-	rlen = size < rb->len ? size : rb->len;
-	//lock();
-	while (rlen--) {
-		buffer[count++] = rb->data[rb->head++];
-		rb->head %= rb->size;
-		rb->len--;
+	ret = get_ring_buffer_operator(rbo, rb);
+	if (ret) {
+		amp_lock_release(&rb->lock, ARM_CPU);
+		return 0;
 	}
+
+	//lock();
+	count = 0;
+	rlen = size < rbo->len ? size : rbo->len;
+	while (rlen--) {
+		buffer[count++] = rb->data[rbo->head++];
+		rbo->head %= rbo->size;
+		rbo->len--;
+	}
+	ret = update_ring_buffer(rb, rbo);
 	//unlock();
 	amp_lock_release(&rb->lock, ARM_CPU);
+	if (ret)
+		return 0;
+
 	return count;
 }
 
-unsigned int write_ring_buffer(struct ring_buffer *rb, unsigned char *buffer, unsigned int size)
+unsigned int write_ring_buffer(struct ring_buffer *rb,
+		unsigned char *buffer, unsigned int size)
 {
-	unsigned int count,wlen;
+	unsigned int count;
+	unsigned int wlen;
+	int ret;
+	struct ring_buffer_operator *rbo = &ring_buf_opr;
 
-	if (!rb || rb->magic != MAGIC)
-		return 0;
-
-	count = 0;
 	amp_lock_obtain(&rb->lock, RISC_V_CPU);
+	ret = get_ring_buffer_operator(rbo, rb);
+	if (ret) {
+		amp_lock_release(&rb->lock, RISC_V_CPU);
+		return 0;
+	}
+
 	//lock();
+	count = 0;
 	wlen = size;
 	while (wlen--) {
-		rb->data[rb->tail++] = buffer[count++];
-		rb->tail %= rb->size;
-		rb->len++;
+		rb->data[rbo->tail++] = buffer[count++];
+		rbo->tail %= rbo->size;
+		rbo->len++;
 	}
 
 	/* New data will overwrite the old data */
-	if (rb->len > rb->size) {
-		rb->head = rb->tail;
-		rb->len = rb->size;
+	if (rbo->len > rbo->size) {
+		rbo->head = rbo->tail;
+		rbo->len = rbo->size;
 	}
+	ret = update_ring_buffer(rb, rbo);
 	//unlock();
 	amp_lock_release(&rb->lock, RISC_V_CPU);
+	if (ret)
+		return 0;
 
 	return count;
 }
 
-void reset_ring_buffer(struct ring_buffer *rb)
+int reset_ring_buffer(struct ring_buffer *rb)
 {
-	if (!rb || rb->magic != MAGIC)
-		return;
+	struct ring_buffer_operator *rbo = &ring_buf_opr;
+
+	if (!rb || rb->magic != MAGIC || rbo->magic != MAGIC)
+		return 1;
 
 	rb->head = 0;
-	rb->tail = 0;
-	rb->len  = 0;
+	rbo->head = 0;
+	rb->len = 0;
+	rbo->len = 0;
+	rbo->tail = 0;
 	amp_lock_init(&rb->lock);
+
+	return 0;
 }

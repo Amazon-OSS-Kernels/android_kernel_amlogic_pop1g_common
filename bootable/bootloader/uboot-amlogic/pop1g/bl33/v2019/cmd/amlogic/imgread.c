@@ -519,6 +519,20 @@ static int do_image_read_kernel(cmd_tbl_t *cmdtp, int flag, int argc, char * con
             debugP("kernel_size 0x%x, page_size 0x%x, totalSz 0x%x\n", hdr_addr->kernel_size, hdr_addr->page_size, kernel_size);
             debugP("ramdisk_size 0x%x, totalSz 0x%x\n", hdr_addr->ramdisk_size, ramdisk_size);
 			debugP("dtbSz 0x%x, Total actualbootimgsz 0x%x\n", dtbsz, actualbootimgsz);
+			if (kernel_size > MAX_KERNEL_SIZE) {
+				errorP("kernel size limit 0x%x,0x%x\n", kernel_size,
+						MAX_KERNEL_SIZE);
+				return __LINE__;
+			}
+			if (ramdisk_size > MAX_RAMDISK_SIZE) {
+				errorP("ramdisk size limit 0x%x,0x%x\n", ramdisk_size,
+						MAX_RAMDISK_SIZE);
+				return __LINE__;
+			}
+			if (dtbsz > MAX_DTB_SIZE) {
+				errorP("dtb size limit 0x%x,0x%x\n", dtbsz, MAX_DTB_SIZE);
+				return __LINE__;
+			}
         }
 
 		if (actualbootimgsz > IMG_PRELOAD_SZ) {
@@ -576,6 +590,14 @@ static int do_image_read_kernel(cmd_tbl_t *cmdtp, int flag, int argc, char * con
 			debugP("ramdisk_size 0x%x, totalSz 0x%x\n",
 				hdr_addr_v3->ramdisk_size, ramdisk_size);
 
+			if (kernel_size > MAX_KERNEL_SIZE) {
+				errorP("kernel size limit 0x%x,0x%x\n", kernel_size, MAX_KERNEL_SIZE);
+				return __LINE__;
+			}
+			if (ramdisk_size > MAX_RAMDISK_SIZE) {
+				errorP("ramdisk size limit 0x%x,0x%x\n", ramdisk_size, MAX_RAMDISK_SIZE);
+				return __LINE__;
+			}
 			actualbootimgsz = kernel_size + ramdisk_size + 0x1000;
 		}
 
@@ -820,6 +842,7 @@ typedef struct {
 #pragma pack(pop)
 
 #define LOGO_OLD_FMT_READ_SZ (8U<<20)//if logo format old, read 8M
+#define LOGO_TOTAL_ITEM		(16)
 
 static int img_res_check_log_header(const AmlResImgHead_t* pResImgHead)
 {
@@ -833,6 +856,12 @@ static int img_res_check_log_header(const AmlResImgHead_t* pResImgHead)
     if (AML_RES_IMG_VERSION_V2 != pResImgHead->version) {
         errorP("res version 0x%x != 0x%x\n", pResImgHead->version, AML_RES_IMG_VERSION_V2);
         return 2;
+    }
+
+    if (pResImgHead->imgItemNum > LOGO_TOTAL_ITEM) {
+        errorP("logo size err 0x%x != 0x%x\n", pResImgHead->imgItemNum,
+				LOGO_TOTAL_ITEM);
+        return 3;
     }
 
     return 0;
@@ -976,13 +1005,23 @@ static int do_image_read_pic(cmd_tbl_t *cmdtp, int flag, int argc, char * const 
                     errorP("item magic 0x%x != 0x%x\n", pItem->magic, IH_MAGIC);
                     return __LINE__;
             }
+            if (pItem->start > CONFIG_MAX_PIC_LEN) {
+                    errorP("item data offset err 0x%x != 0x%x\n", pItem->start,
+						CONFIG_MAX_PIC_LEN);
+                    return __LINE__;
+            }
+            if (pItem->size > CONFIG_MAX_PIC_LEN) {
+                    errorP("item data size err 0x%x != 0x%x\n", pItem->size,
+						CONFIG_MAX_PIC_LEN);
+                    return __LINE__;
+            }
             if (!strcmp(picName, pItem->name) || !strcmp(argv[2], pItem->name))
             {
                     char env_name[IH_NMLEN*2];
                     char env_data[IH_NMLEN*2];
                     unsigned long picLoadAddr = (unsigned long)loadaddr + (unsigned)pItem->start;
-                    int         itemSz      = pItem->size;
-                    int         uncompSz    = 0;
+                    unsigned int	itemSz      = pItem->size;
+                    unsigned long	uncompSz    = 0;
 
                     if (pItem->start + itemSz > flashReadOff)
                     {
@@ -999,8 +1038,9 @@ static int do_image_read_pic(cmd_tbl_t *cmdtp, int flag, int argc, char * const 
                     //uncompress supported format
                     unsigned long uncompLoadaddr = picLoadAddr + itemSz + 7;
                     uncompLoadaddr &= ~(0x7U);
-                    rc = imgread_uncomp_pic((unsigned char*)picLoadAddr, itemSz, (unsigned char*)uncompLoadaddr,
-                            CONFIG_MAX_PIC_LEN, (unsigned long*)&uncompSz);
+                    rc = imgread_uncomp_pic((unsigned char *)picLoadAddr, itemSz,
+					(unsigned char *)uncompLoadaddr, CONFIG_MAX_PIC_LEN,
+						&uncompSz);
                     if (rc) {
                         errorP("Fail in uncomp pic,rc[%d]\n", rc);
                         return __LINE__;

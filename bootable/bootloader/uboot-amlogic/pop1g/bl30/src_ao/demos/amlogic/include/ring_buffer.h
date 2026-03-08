@@ -60,19 +60,29 @@ typedef struct amp_lock_s{
 
 struct ring_buffer {
 	unsigned int magic;      // magic number
-	amp_lock     lock;           // exclusive lock (implement future)
+	amp_lock     lock;       // exclusive lock (implement future)
 	unsigned int size;       // total size of ring buffer data
 	unsigned int head;       // for read data offset, arm(kernel) maintain, kernel move it
-	unsigned int tail;       // for write data offset, risc-v maintain it
 	unsigned int len;        // available log data in ring buffer
 	char data[4];            // log buffer payload start
 };
 
+struct ring_buffer_operator {
+	unsigned int magic;      // magic number
+	unsigned int size;       // total size of ring buffer data
+	unsigned int head;       // for read data offset, arm(kernel) maintain and move it
+	unsigned int tail;       // for write data offset, risc-v maintain and move it
+	unsigned int len;        // available log data in ring buffer
+};
+
 extern int lock(void);
 extern int unlock(void);
-extern struct ring_buffer * init_ring_buffer(unsigned char * buffer, unsigned int size);
-extern unsigned int read_ring_buffer(struct ring_buffer *rb, unsigned char *buffer, unsigned int size);
-extern unsigned int write_ring_buffer(struct ring_buffer *rb, unsigned char *buffer, unsigned int size);
-extern void reset_ring_buffer(struct ring_buffer *rb);
+extern struct ring_buffer * init_ring_buffer(unsigned char * buffer,
+		unsigned int size);
+extern unsigned int read_ring_buffer(struct ring_buffer *rb,
+		unsigned char *buffer, unsigned int size);
+extern unsigned int write_ring_buffer(struct ring_buffer *rb,
+		unsigned char *buffer, unsigned int size);
+extern int reset_ring_buffer(struct ring_buffer *rb);
 
 #endif

@@ -56,6 +56,15 @@ void __assert_fail(const char *assertion, const char *file, unsigned int line,
 
 #define STACK_CHECK_GUARD      0xdeadbeefdeadbeefUL
 uintptr_t __stack_chk_guard = STACK_CHECK_GUARD;
+void __stack_chk_set_guard(void)
+{
+	uintptr_t stack_guard;
+
+	stack_guard = rand();
+	stack_guard = (stack_guard << 32) | rand();
+	__stack_chk_guard = stack_guard;
+}
+
 void __attribute__ ((noreturn)) __stack_chk_fail(void)
 {
 	unsigned long pc_reg;

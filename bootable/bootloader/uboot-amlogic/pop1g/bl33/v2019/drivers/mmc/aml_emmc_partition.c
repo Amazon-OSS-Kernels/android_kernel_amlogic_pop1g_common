@@ -78,17 +78,17 @@ DECLARE_GLOBAL_DATA_PTR;
 
 /* BinaryLayout of partition table stored in rsv area */
 struct ptbl_rsv {
-    char magic[4];				/* MPT */
-    unsigned char version[12];	/* binary version */
-    int count;	/* partition count in using */
-    int checksum;
-    struct partitions partitions[MAX_MMC_PART_NUM];
+	char magic[4];	/* MPT */
+	unsigned char version[12];	/* binary version */
+	unsigned int count;	/* partition count in using */
+	int checksum;
+	struct partitions partitions[MAX_MMC_PART_NUM];
 };
 
 /* partition table for innor usage*/
 struct _iptbl {
 	struct partitions *partitions;
-	int count;	/* partition count in use */
+	unsigned int count;	/* partition count in use */
 };
 
 unsigned device_boot_flag = 0xff;
@@ -141,10 +141,13 @@ int get_emmc_virtual_partition_arraysize(void)
 
 #endif
 
-void __attribute__((unused)) _dump_part_tbl(struct partitions *p, int count)
+void __attribute__((unused)) _dump_part_tbl(struct partitions *p, unsigned int count)
 {
 	int i = 0;
 	apt_info("count %d\n", count);
+	if (count > MAX_MMC_PART_NUM) {
+		return -1;
+	}
 	while (i < count) {
 		printf("%02d %10s %016llx %016llx\n", i, p[i].name, p[i].offset, p[i].size);
 		i++;
@@ -516,23 +519,27 @@ static int _get_version(unsigned char * s)
 /*  calc checksum.
 	there's a bug on v1 which did not calculate all the partitios.
  */
-static int _calc_iptbl_check_v2(struct partitions * part, int count)
+static int _calc_iptbl_check_v2(struct partitions * part, unsigned int count)
 {
 	int ret = 0, i;
 	int size = count * sizeof(struct partitions) >> 2;
 	int *buf = (int *)part;
-
+	if (count > MAX_MMC_PART_NUM) {
+		return -1;
+	}
 	for (i = 0; i < size; i++)
 		ret +=buf[i];
 
 	return ret;
 }
 
-static int _calc_iptbl_check_v1(struct partitions *part, int count)
+static int _calc_iptbl_check_v1(struct partitions *part, unsigned int count)
 {
     int i, j;
 	u32 checksum = 0, *p;
-
+	if (count > MAX_MMC_PART_NUM) {
+		return -1;
+	}
 	for (i = 0; i < count; i++) {
 		p = (u32*)part;
 		/*BUG here, do not fix it!!*/
@@ -545,7 +552,7 @@ static int _calc_iptbl_check_v1(struct partitions *part, int count)
 	return checksum;
 }
 
-static int _calc_iptbl_check(struct partitions * part, int count, int version)
+static int _calc_iptbl_check(struct partitions *part, unsigned int count, int version)
 {
 	if (1 == version)
 		return _calc_iptbl_check_v1(part, count);
@@ -1250,7 +1257,7 @@ int aml_gpt_valid(struct mmc *mmc) {
 
 void trans_ept_to_diskpart(struct _iptbl *ept, disk_partition_t *disk_part) {
 	struct partitions *part = ept->partitions;
-	int count = ept->count;
+	unsigned int count = ept->count;
 	int i;
 	for (i = 0; i < count; i++) {
 		disk_part[i].start = part[i].offset >> 9;

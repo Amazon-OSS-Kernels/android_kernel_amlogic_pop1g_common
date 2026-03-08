@@ -180,7 +180,7 @@ int init_func_vid(void);
 /* common/board_info.c */
 int checkboard(void);
 int show_board_info(void);
-
+void __stack_chk_set_guard(void);
 #endif	/* __ASSEMBLY__ */
 /* Put only stuff here that the assembler can digest */
 

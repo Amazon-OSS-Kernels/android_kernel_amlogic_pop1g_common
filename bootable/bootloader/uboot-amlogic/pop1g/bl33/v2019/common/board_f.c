@@ -304,6 +304,10 @@ __weak int mach_cpu_init(void)
 	return 0;
 }
 
+__weak void stack_chk_set_guard(void)
+{
+}
+
 /* Get the top of usable RAM */
 __weak ulong board_get_usable_ram_top(ulong total_size)
 {
@@ -996,7 +1000,7 @@ void board_init_f(ulong boot_flags)
 {
 	gd->flags = boot_flags;
 	gd->have_console = 0;
-
+	__stack_chk_set_guard();
 	if (initcall_run_list(init_sequence_f))
 		hang();
 
