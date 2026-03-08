@@ -868,9 +868,15 @@ enum NalUnitType {
 
 #define MAX_INT 0x7FFFFFFF
 
+#ifdef SUPPORT_LONG_TERM_RPS
+#define RPM_BEGIN                                              0x104
+#define RPM_END                                                0x194
+#else
 #define RPM_BEGIN                                              0x100
 #define modification_list_cur                                  0x148
 #define RPM_END                                                0x180
+#endif
+
 #ifdef SUPPORT_LONG_TERM_RPS
 /*
   */
@@ -958,10 +964,18 @@ union param_u {
 		unsigned short sar_width;
 		unsigned short sar_height;
 		unsigned short sps_max_dec_pic_buffering_minus1_0;
+#ifdef SUPPORT_LONG_TERM_RPS
+		unsigned short reserved[9];
+		unsigned short CUR_RPS_LT[0x10];
+#endif
 	} p;
 };
 
+#ifdef SUPPORT_LONG_TERM_RPS
+#define RPM_BUF_SIZE ((RPM_END - RPM_BEGIN)*2)
+#else
 #define RPM_BUF_SIZE (0x80*2)
+#endif
 /* non mmu mode lmem size : 0x400, mmu mode : 0x500*/
 #define LMEM_BUF_SIZE (0x500 * 2)
 
@@ -2221,6 +2235,17 @@ struct hevc_state_s {
 	struct trace_decoder_name trace;
 	int nal_skip_policy;
 } /*hevc_stru_t */;
+
+struct hevc_RPS_s {
+	int num_neg;
+	int num_pos;
+	int RefPicSetStCurr0[16];
+	int RefPicSetStCurr1[16];
+#ifdef SUPPORT_LONG_TERM_RPS
+	int num_lt;
+	int RefPicSetLtCurr[16];
+#endif
+};
 
 #ifdef AGAIN_HAS_THRESHOLD
 static u32 again_threshold;
@@ -4615,6 +4640,93 @@ static unsigned char is_ref_long_term(struct hevc_state_s *hevc, int poc)
 
 #endif
 
+static int read_ref_pic_set(struct hevc_state_s *hevc, union param_u *params, int poc, struct hevc_RPS_s *rps_data)
+{
+	int i;
+#ifdef SUPPORT_LONG_TERM_RPS
+	int prevDeltaMSB = 0;
+	int ii;
+#endif
+	int total_num = 0;
+	rps_data->num_neg = 0;
+	rps_data->num_pos = 0;
+#ifdef SUPPORT_LONG_TERM_RPS
+	rps_data->num_lt = 0;
+#endif
+
+	for (i = 0; i < 16; i++) {
+		rps_data->RefPicSetStCurr0[i] = 0;
+		rps_data->RefPicSetStCurr1[i] = 0;
+	}
+
+	for (i = 0; i < 16; i++) {
+#ifdef SUPPORT_LONG_TERM_RPS
+		if (params->p.CUR_RPS[i] == RPS_END)
+			break;
+#else
+		if (params->p.CUR_RPS[i] & 0x8000)
+			break;
+#endif
+		if ((params->p.CUR_RPS[i] >> RPS_USED_BIT) & 1) {
+			int delt =
+				params->p.CUR_RPS[i] &
+				((1 << RPS_SIGN_BIT) - 1);
+
+#ifdef SUPPORT_LONG_TERM_RPS
+			if ((params->p.CUR_RPS[i] >> RPS_LT_BIT) & 1) {
+				int lt_poc;
+				struct PIC_s *pic, *ref_pic = NULL;
+				int iMaxPOClsb = 1 << (params->p.log2_max_pic_order_cnt_lsb_minus4 + 4);
+				if (delt != 0) {
+					int iPOClsb = params->p.POClsb;
+					int deltaPocMSBCycleLT = delt + prevDeltaMSB;
+					lt_poc = poc - deltaPocMSBCycleLT * iMaxPOClsb - iPOClsb + params->p.CUR_RPS_LT[i];
+					prevDeltaMSB = delt;
+				} else {
+					lt_poc = params->p.CUR_RPS_LT[i];
+				}
+				for (ii = 0; ii < MAX_REF_PIC_NUM; ii++) {
+					pic = hevc->m_PIC[ii];
+					if (pic == NULL ||
+						pic->index == -1 ||
+						pic->BUF_index == -1 ||
+						pic->referenced == 0 ||
+						pic->POC == poc)
+						continue;
+					if (pic->POC == lt_poc)
+						ref_pic = pic;
+					if (ref_pic == NULL && ((pic->POC & (iMaxPOClsb - 1)) == lt_poc))
+						ref_pic = pic;
+				}
+				if (ref_pic == NULL)
+					hevc_print(hevc, H265_DEBUG_BUFMGR, "%s, could not find ref pic for lt poc %d\n",
+						__func__, lt_poc);
+				else
+					hevc_print(hevc, H265_DEBUG_BUFMGR, "%s: find ref pic (poc %d) for lt poc %d\n",
+						__func__, ref_pic->POC, lt_poc);
+				rps_data->RefPicSetLtCurr[rps_data->num_lt] = ref_pic? ref_pic->POC : lt_poc;
+				rps_data->num_lt++;
+			} else
+#endif
+			if ((params->p.CUR_RPS[i] >> RPS_SIGN_BIT) & 1) {
+				rps_data->RefPicSetStCurr0[rps_data->num_neg] =
+					poc - ((1 << RPS_SIGN_BIT) -
+								delt);
+				rps_data->num_neg++;
+			} else {
+				rps_data->RefPicSetStCurr1[rps_data->num_pos] = poc + delt;
+				rps_data->num_pos++;
+			}
+		}
+	}
+#ifdef SUPPORT_LONG_TERM_RPS
+	total_num = rps_data->num_neg + rps_data->num_pos + rps_data->num_lt;
+#else
+	total_num = rps_data->num_neg + rps_data->num_pos;
+#endif
+	return total_num;
+}
+
 static void apply_ref_pic_set(struct hevc_state_s *hevc, int cur_poc,
 							  union param_u *params)
 {
@@ -4622,6 +4734,10 @@ static void apply_ref_pic_set(struct hevc_state_s *hevc, int cur_poc,
 	int poc_tmp;
 	struct PIC_s *pic;
 	unsigned char is_referenced;
+#ifdef SUPPORT_LONG_TERM_RPS
+	int jj;
+	int prevDeltaMSB = 0;
+#endif
 	/* hevc_print(hevc, 0,
 	"%s cur_poc %d\n", __func__, cur_poc); */
 	if (pic_list_debug & 0x2) {
@@ -4631,8 +4747,7 @@ static void apply_ref_pic_set(struct hevc_state_s *hevc, int cur_poc,
 		pic = hevc->m_PIC[ii];
 		if (pic == NULL ||
 			pic->index == -1 ||
-			pic->BUF_index == -1
-			)
+			pic->BUF_index == -1)
 			continue;
 
 #ifdef SUPPORT_LONG_TERM_RPS
@@ -4651,13 +4766,47 @@ static void apply_ref_pic_set(struct hevc_state_s *hevc, int cur_poc,
 			if (params->p.CUR_RPS[i] & 0x8000)
 				break;
 #endif
-			delt =
-				params->p.CUR_RPS[i] &
-				((1 << (RPS_USED_BIT - 1)) - 1);
-			if (params->p.CUR_RPS[i] & (1 << (RPS_USED_BIT - 1))) {
-				poc_tmp =
-					cur_poc - ((1 << (RPS_USED_BIT - 1)) -
-							   delt);
+			delt = params->p.CUR_RPS[i] & ((1 << RPS_SIGN_BIT) - 1);
+#ifdef SUPPORT_LONG_TERM_RPS
+			if ((params->p.CUR_RPS[i] >> RPS_LT_BIT) & 1) {
+				struct PIC_s *tmp_pic, *ref_pic=NULL;
+				int iMaxPOClsb = 1 << (params->p.log2_max_pic_order_cnt_lsb_minus4 + 4);
+				if (delt != 0) {
+					int iPOClsb = params->p.POClsb;
+					int deltaPocMSBCycleLT = delt + prevDeltaMSB;
+					poc_tmp =
+						cur_poc - deltaPocMSBCycleLT * iMaxPOClsb - iPOClsb + params->p.CUR_RPS_LT[i];
+					prevDeltaMSB = delt;
+				} else {
+					poc_tmp = params->p.CUR_RPS_LT[i];
+				}
+				for (jj = 0; jj < MAX_REF_PIC_NUM; jj++) {
+					tmp_pic = hevc->m_PIC[jj];
+					if (tmp_pic == NULL ||
+						tmp_pic->index == -1 ||
+						tmp_pic->BUF_index == -1 ||
+						tmp_pic->referenced == 0 ||
+						tmp_pic->POC == cur_poc)
+						continue;
+					if (tmp_pic->POC == poc_tmp)
+						ref_pic = tmp_pic;
+					if (ref_pic == NULL && ((tmp_pic->POC & (iMaxPOClsb - 1)) == poc_tmp))
+						ref_pic = tmp_pic;
+				}
+				if (ref_pic == NULL)
+					hevc_print(hevc, H265_DEBUG_BUFMGR, "%s, could not find ref pic for lt poc %d\n",
+						__func__, poc_tmp);
+				else
+					hevc_print(hevc, H265_DEBUG_BUFMGR, "%s: find ref pic (poc %d) for lt poc %d\n",
+						__func__, ref_pic->POC, poc_tmp);
+
+				if (ref_pic) {
+					poc_tmp = ref_pic->POC;
+				}
+			} else
+#endif
+			if (params->p.CUR_RPS[i] & (1 << RPS_SIGN_BIT)) {
+				poc_tmp = cur_poc - ((1 << RPS_SIGN_BIT) - delt);
 			} else
 				poc_tmp = cur_poc + delt;
 			if (poc_tmp == pic->POC) {
@@ -4686,12 +4835,12 @@ static void apply_ref_pic_set(struct hevc_state_s *hevc, int cur_poc,
 
 }
 
-static void set_ref_pic_list(struct hevc_state_s *hevc, union param_u *params)
+static void set_ref_pic_list(struct hevc_state_s *hevc, union param_u *params, struct hevc_RPS_s *rps_data)
 {
 	struct PIC_s *pic = hevc->cur_pic;
 	int i, rIdx;
-	int num_neg = 0;
-	int num_pos = 0;
+	int num_neg = rps_data->num_neg;
+	int num_pos = rps_data->num_pos;
 	int total_num;
 	int num_ref_idx_l0_active =
 		(params->p.num_ref_idx_l0_active >
@@ -4705,65 +4854,18 @@ static void set_ref_pic_list(struct hevc_state_s *hevc, union param_u *params)
 	int RefPicSetStCurr0[16];
 	int RefPicSetStCurr1[16];
 #ifdef SUPPORT_LONG_TERM_RPS
-	int num_lt = 0;
+	int num_lt = rps_data->num_lt;
 	int RefPicSetLtCurr[16];
 #endif
 
 	for (i = 0; i < 16; i++) {
-		RefPicSetStCurr0[i] = 0;
-		RefPicSetStCurr1[i] = 0;
+		RefPicSetStCurr0[i] = rps_data->RefPicSetStCurr0[i];
+		RefPicSetStCurr1[i] = rps_data->RefPicSetStCurr1[i];
+#ifdef SUPPORT_LONG_TERM_RPS
+		RefPicSetLtCurr[i] = rps_data->RefPicSetLtCurr[i];
+#endif
 		pic->m_aiRefPOCList0[pic->slice_idx][i] = 0;
 		pic->m_aiRefPOCList1[pic->slice_idx][i] = 0;
-	}
-	for (i = 0; i < 16; i++) {
-#ifdef SUPPORT_LONG_TERM_RPS
-		if (params->p.CUR_RPS[i] == RPS_END)
-			break;
-#else
-		if (params->p.CUR_RPS[i] & 0x8000)
-			break;
-#endif
-		if ((params->p.CUR_RPS[i] >> RPS_USED_BIT) & 1) {
-			int delt =
-				params->p.CUR_RPS[i] &
-				((1 << (RPS_USED_BIT - 1)) - 1);
-
-			if ((params->p.CUR_RPS[i] >> (RPS_USED_BIT - 1)) & 1) {
-#ifdef SUPPORT_LONG_TERM_RPS
-				if ((params->p.CUR_RPS[i] >> RPS_LT_BIT) & 1) {
-					RefPicSetLtCurr[num_lt] =
-						pic->POC - ((1 << (RPS_USED_BIT - 1)) -
-									delt);
-					num_lt++;
-					continue;
-				}
-#endif
-
-				RefPicSetStCurr0[num_neg] =
-					pic->POC - ((1 << (RPS_USED_BIT - 1)) -
-								delt);
-				/* hevc_print(hevc, 0,
-				 *	"RefPicSetStCurr0 %x %x %x\n",
-				 *   RefPicSetStCurr0[num_neg], pic->POC,
-				 *   (0x800-(params[i]&0x7ff)));
-				 */
-				num_neg++;
-			} else {
-#ifdef SUPPORT_LONG_TERM_RPS
-				if ((params->p.CUR_RPS[i] >> RPS_LT_BIT) & 1) {
-					RefPicSetLtCurr[num_lt] = pic->POC + delt;
-					num_lt++;
-					continue;
-				}
-#endif
-				RefPicSetStCurr1[num_pos] = pic->POC + delt;
-				/* hevc_print(hevc, 0,
-				 *	"RefPicSetStCurr1 %d\n",
-				 *   RefPicSetStCurr1[num_pos]);
-				 */
-				num_pos++;
-			}
-		}
 	}
 #ifdef SUPPORT_LONG_TERM_RPS
 	total_num = num_neg + num_pos + num_lt;
@@ -7663,6 +7765,10 @@ static int hevc_slice_segment_header_process(struct hevc_state_s *hevc,
 	int lcu_y_num_div;
 	int Col_ref;
 	int dbg_skip_flag = 0;
+	int ref_total_num;
+	struct hevc_RPS_s rps_data;
+
+	memset(&rps_data, 0, sizeof(struct hevc_RPS_s));
 
 	if (hevc->wait_buf == 0) {
 		hevc->sps_num_reorder_pics_0 =
@@ -7864,6 +7970,11 @@ static int hevc_slice_segment_header_process(struct hevc_state_s *hevc,
 				}
 			}
 		}
+
+		ref_total_num = read_ref_pic_set(hevc, &hevc->param, hevc->curr_POC, &rps_data);
+		if (ref_total_num > hevc->param.p.sps_max_dec_pic_buffering_minus1_0)
+			hevc->param.p.sps_max_dec_pic_buffering_minus1_0 = ref_total_num;
+
 		hevc->RefNum_L0 =
 			(rpm_param->p.num_ref_idx_l0_active >
 			 MAX_REF_ACTIVE) ? MAX_REF_ACTIVE : rpm_param->p.
@@ -8039,7 +8150,11 @@ static int hevc_slice_segment_header_process(struct hevc_state_s *hevc,
 			hevc->new_pic = 0;
 		}
 	} else {
-	if (hevc->wait_buf == 1) {
+		ref_total_num = read_ref_pic_set(hevc, &hevc->param, hevc->curr_POC, &rps_data);
+		if (ref_total_num > hevc->param.p.sps_max_dec_pic_buffering_minus1_0)
+			hevc->param.p.sps_max_dec_pic_buffering_minus1_0 = ref_total_num;
+
+		if (hevc->wait_buf == 1) {
 			pic_list_process(hevc);
 			hevc->cur_pic = hevc->is_used_v4l ?
 				v4l_get_new_pic(hevc, rpm_param) :
@@ -8159,7 +8274,7 @@ static int hevc_slice_segment_header_process(struct hevc_state_s *hevc,
 			hevc->m_tile[hevc->tile_y][hevc->tile_x].height;
 	}
 
-	set_ref_pic_list(hevc, rpm_param);
+	set_ref_pic_list(hevc, rpm_param, &rps_data);
 
 	Col_ref = rpm_param->p.collocated_ref_idx;
 

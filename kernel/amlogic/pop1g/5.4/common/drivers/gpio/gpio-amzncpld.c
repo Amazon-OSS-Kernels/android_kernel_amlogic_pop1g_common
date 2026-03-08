@@ -97,12 +97,13 @@ static int amzncpld_set_bit(struct i2c_client *client,
 			    uint8_t value)
 {
 	uint8_t val, mask = 1 << bit;
+    int ret;
 
-	val = i2c_smbus_read_byte_data(client, reg);
-	if (val < 0)
-		return val;
+	ret = i2c_smbus_read_byte_data(client, reg);
+	if (ret < 0)
+		return ret;
 
-	val = (val & ~mask) | ((value << bit) & mask);
+	val = ((uint8_t)ret & ~mask) | ((value << bit) & mask);
 	return i2c_smbus_write_byte_data(client, reg, val);
 }
 
