@@ -78,9 +78,14 @@ struct ring_buffer {
 	amp_lock     lock;       // exclusive lock (implement future)
 	unsigned int size;       // total size of ring buffer data
 	unsigned int head;       // head offset, kernel move it
-	unsigned int tail;       // tail offset, AOCPU move it
 	unsigned int len;        // available log data in ring buffer
 	char data[4];            // log buffer payload start
+};
+
+struct ring_buffer_operator {
+	unsigned int size;       // total size of ring buffer data
+	unsigned int head;       // head offset, kernel move it
+	unsigned int len;        // available log data in ring buffer
 };
 #endif
 #ifdef WAY_ONE
@@ -112,6 +117,7 @@ static char log_buf_aocpu[LOG_BUF_SIZE];
 #define RISC_V_CPU    0
 #define ARM_CPU       1
 
+static struct ring_buffer_operator ring_buf_opr;
 char *uboot_log_dump(int *size);
 char *aocpu_log_dump(int *buf_size);
 
@@ -281,13 +287,79 @@ static const struct file_operations uboot_log_file_ops = {
 	.release = single_release,
 };
 
+static int get_ring_buffer_operator(struct ring_buffer_operator *rbo,
+		struct ring_buffer *rb)
+{
+	unsigned int size;
+	unsigned int head;
+	unsigned int len;
+
+	if (!rb || !rbo) {
+		pr_err("ring buffer is NULL\n");
+		return 1;
+	}
+	if (rb->magic != BL30MSG_MAGIC) {
+		pr_err("MAGIC value is error\n");
+		return 1;
+	}
+
+	/* This step prevent potential time-of-check/time-of-use issue */
+	size = rb->size;
+	head = rb->head;
+	len = rb->len;
+
+	/* Do local variable validation */
+	if (size > BL30MSG_BUF_SIZE) {
+		pr_err("ring buffer size is error\n");
+		return 1;
+	}
+	if (head >= BL30MSG_BUF_SIZE) {
+		pr_err("ring buffer head is error\n");
+		return 1;
+	}
+	if (!len || len > size) {
+		pr_err("ring buffer available log data length is error\n");
+		return 1;
+	}
+
+	rbo->size = size;
+	rbo->head = head;
+	rbo->len = len;
+
+	return 0;
+}
+
+static int update_ring_buffer(struct ring_buffer *rb,
+		struct ring_buffer_operator *rbo)
+{
+	if (!rb || !rbo) {
+		pr_err("ring buffer operator is NULL\n");
+		return 1;
+	}
+	if (rbo->head >= rbo->size) {
+		pr_err("ring buffer operator head is error\n");
+		return 1;
+	}
+	if (rbo->len > rbo->size) {
+		pr_err("ring buffer operator len is error\n");
+		return 1;
+	}
+
+	rb->head = rbo->head;
+	rb->len = rbo->len;
+
+	return 0;
+}
+
 char *aocpu_log_dump(int *buf_size)
 {
 	unsigned char __iomem *bl30_buf_base_addr;
 	struct ring_buffer *rb;
+	struct ring_buffer_operator *rbo = &ring_buf_opr;
 	int buf_len = 0;
 	//int rb_head = 0;
 	int count = 0;
+	int ret;
 
 	bl30_buf_base_addr = ioremap(BL30MSG_BUF_BASE, BL30MSG_BUF_SIZE);
 	if (!bl30_buf_base_addr) {
@@ -297,29 +369,26 @@ char *aocpu_log_dump(int *buf_size)
 	}
 
 	rb = (struct ring_buffer *)bl30_buf_base_addr;
-	if (!rb || rb->magic != BL30MSG_MAGIC) {
-		pr_err("ring buffer is NULL or MAGIC value is error\n");
-		return NULL;
-	}
-
-	if (!rb->len || rb->len > BL30MSG_BUF_SIZE || rb->size > BL30MSG_BUF_SIZE) {
-		pr_info("ring buffer size is error\n");
-		return NULL;
-	}
-
 	amp_lock_obtain(&rb->lock, ARM_CPU);
-
-	buf_len = rb->len < LOG_BUF_SIZE ? rb->len : LOG_BUF_SIZE;
-	*buf_size = buf_len;
-//	rb_head = rb->head;
-	while (buf_len--) {
-		//log_buf_aocpu[count++] = rb->data[rb_head++];
-		//rb_head %= rb->size;
-		log_buf_aocpu[count++] = rb->data[rb->head++];
-		rb->head %= rb->size;
-		rb->len--;
+	ret = get_ring_buffer_operator(rbo, rb);
+	if (ret) {
+		amp_lock_release(&rb->lock, ARM_CPU);
+		iounmap(bl30_buf_base_addr);
+		return NULL;
 	}
+	buf_len = rbo->len < LOG_BUF_SIZE ? rbo->len : LOG_BUF_SIZE;
+	*buf_size = buf_len;
+	while (buf_len--) {
+		log_buf_aocpu[count++] = rb->data[rbo->head++];
+		rbo->head %= rbo->size;
+		rbo->len--;
+	}
+	ret = update_ring_buffer(rb, rbo);
 	amp_lock_release(&rb->lock, ARM_CPU);
+	if (ret) {
+		iounmap(bl30_buf_base_addr);
+		return NULL;
+	}
 
 	log_buf_aocpu[count] = '\0';
 	iounmap(bl30_buf_base_addr);
