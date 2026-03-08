@@ -1,0 +1,11 @@
+#!/bin/bash
+if [ -f /usr/bin/perl ]; then
+/usr/bin/perl $@
+elif [ -f /bin/perl ]; then
+/bin/perl $@
+elif [ -f /usr/local/bin/perl ]; then
+/usr/local/bin/perl $@
+else
+echo "Error! no perl tools, build kernel need perl"
+exit -1
+fi

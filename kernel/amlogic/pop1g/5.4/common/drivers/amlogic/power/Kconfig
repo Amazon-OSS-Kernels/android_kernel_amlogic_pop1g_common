@@ -1,0 +1,17 @@
+config AMLOGIC_POWER
+	tristate "Amloigc power related driver support"
+	default n
+	help
+		this config enables to use amlogic power management driver
+		Say y here if you want power related driver(pmu/dvfs) support
+
+
+config DUMMY_AC
+	bool "Dummy AC power supply driver"
+	help
+	  This enables the Dummy AC driver.
+	  Say Y here to enable support for Dummy AC driver
+
+if AMLOGIC_POWER
+source "drivers/amlogic/power/supply/Kconfig"
+endif

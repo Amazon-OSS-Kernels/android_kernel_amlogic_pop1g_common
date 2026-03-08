@@ -1,0 +1,15 @@
+#
+# Amazon DSP mailbox device configuration
+#
+
+menu "Amzn Hifi4 DSP mailbox Support"
+
+config AMZN_HIFI4_DSP_MAILBOX
+	tristate "Amzn Hifi4 DSP Mailbox"
+	default n
+	select ARM_SCPI_PROTOCOL
+	depends on AMLOGIC_HIFI4DSP
+	help
+		Amzn Hifi4 DSP Mailbox driver.
+
+endmenu

@@ -1,0 +1,5 @@
+config AMLOGIC_LOCAL_TIMER
+	bool "Amlogic Local Timer Driver"
+	default n
+	help
+          This is a new clocksource driver for amlogic timer

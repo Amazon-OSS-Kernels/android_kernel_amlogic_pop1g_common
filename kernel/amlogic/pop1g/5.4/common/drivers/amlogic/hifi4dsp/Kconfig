@@ -1,0 +1,31 @@
+# audio hifi4dsp  configuration
+#
+#menu "AMLOGIC HiFi4DSP process"
+
+config AMLOGIC_HIFI4DSP
+	tristate "hifi4dsp control support"
+	default n
+	help
+		This is the Amlogic
+		kernel load dsp driver
+		support the amlogic hifi4dsp;
+
+config AMAZON_DSP_FRAMEWORK
+	tristate "adf support"
+	default n
+	help
+		support adf;
+
+config AMAZON_DSP_FRAMEWORK_PRINT_LOG
+	tristate "adf print dsp log to kernel log periodically"
+	default n
+	help
+		support adf print dsp log to kernel log;
+
+config AMAZON_DSP_FRAMEWORK_SINGLE_CORE
+	tristate "adf single core support"
+	default n
+	help
+		support adf single core;
+
+#endmenu

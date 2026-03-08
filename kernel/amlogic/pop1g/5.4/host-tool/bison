@@ -1,0 +1,12 @@
+#!/bin/bash
+
+if [ -f /usr/bin/bison ]; then
+/usr/bin/bison $@
+elif [ -f /bin/bison ]; then
+/bin/bison $@
+elif [ -f /usr/local/bin/bison ]; then
+/usr/local/bin/bison $@
+else
+echo "Error! no bison tools, build kernel need bison"
+exit -1
+fi

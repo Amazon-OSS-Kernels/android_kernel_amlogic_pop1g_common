@@ -1,0 +1,632 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2021 Amazon, Inc. All rights reserved.
+ */
+
+/ {
+	thermal-zones {
+		soc_thermal: soc_thermal {
+			polling-delay = <1000>;
+			polling-delay-passive = <100>;
+			sustainable-power = <5160>;
+			policy = "trip_step_wise";
+
+			thermal-sensors = <&soc_virtual_sensor 0>;
+			trips {
+				stage0: trip-point@0 {
+					temperature = <85000>;
+					hysteresis = <0>;
+					type = "passive";
+				};
+				stage1: trip-point@1 {
+					temperature = <87000>;
+					hysteresis = <2000>;
+					type = "passive";
+				};
+				stage2: trip-point@2 {
+					temperature = <90000>;
+					hysteresis = <3000>;
+					type = "passive";
+				};
+				stage3: trip-point@3 {
+					temperature = <93000>;
+					hysteresis = <3000>;
+					type = "passive";
+				};
+				stage4: trip-point@4 {
+					temperature = <96000>;
+					hysteresis = <3000>;
+					type = "passive";
+				};
+				stage5: trip-point@5 {
+					temperature = <100000>;
+					hysteresis = <3000>;
+					type = "passive";
+				};
+				stage6: trip-point@6 {
+					temperature = <105000>;
+					hysteresis = <1000>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				wifi_cooling_map0 {
+					trip = <&stage0>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+			};
+		};
+
+		bottom_virtual {
+			polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			policy = "trip_step_wise";
+			thermal-sensors = <&bottom_virtual_sensor>;
+
+			trips {
+				bottom_stage0: trip-point@0 {
+					temperature = <55000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				bottom_stage1: trip-point@1 {
+					temperature = <56000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				bottom_stage2: trip-point@2 {
+					temperature = <57000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				bottom_stage3: trip-point@3 {
+					temperature = <58000>;
+					hysteresis = <900>;
+					type = "passive";
+				};
+				bottom_stage4: trip-point@4 {
+					temperature = <59000>;
+					hysteresis = <900>;
+					type = "passive";
+				};
+				bottom_trip_critical: trip-point@5 {
+					temperature = <60000>;
+					hysteresis = <500>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				cpufreq_cooling_map0 {
+					trip = <&bottom_stage0>;
+				// min and max cooling state for this map
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map1 {
+					trip = <&bottom_stage1>;
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map2 {
+					trip = <&bottom_stage2>;
+					cooling-device = <&CPU0 0 1>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map3 {
+					trip = <&bottom_stage3>;
+					cooling-device = <&CPU0 1 2>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map4 {
+					trip = <&bottom_stage4>;
+					cooling-device = <&CPU0 2 3>;
+					contribution = <1024>;
+				};
+
+				wifi_cooling_map0 {
+					trip = <&bottom_stage0>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map1 {
+					trip = <&bottom_stage1>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map2 {
+					trip = <&bottom_stage2>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map3 {
+					trip = <&bottom_stage3>;
+					cooling-device = <&wifi_cool 0 1>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map4 {
+					trip = <&bottom_stage4>;
+					cooling-device = <&wifi_cool 1 2>;
+					contribution = <1024>;
+				};
+
+				gpufreq_cooling_map0 {
+					trip = <&bottom_stage0>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map1 {
+					trip = <&bottom_stage1>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map2 {
+					trip = <&bottom_stage2>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map3 {
+					trip = <&bottom_stage3>;
+					cooling-device = <&gpu 0 1>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map4 {
+					trip = <&bottom_stage4>;
+					cooling-device = <&gpu 1 1>;
+					contribution = <1024>;
+				};
+
+			}; /* cooling maps */
+
+		};
+
+		back_virtual {
+			polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			policy = "trip_step_wise";
+			thermal-sensors = <&back_virtual_sensor>;
+
+			trips {
+				back_stage0: trip-point@0 {
+					temperature = <55000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				back_stage1: trip-point@1 {
+					temperature = <56000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				back_stage2: trip-point@2 {
+					temperature = <57000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				back_stage3: trip-point@3 {
+					temperature = <58000>;
+					hysteresis = <900>;
+					type = "passive";
+				};
+				back_stage4: trip-point@4 {
+					temperature = <59000>;
+					hysteresis = <900>;
+					type = "passive";
+				};
+				back_trip_critical: trip-point@5 {
+					temperature = <60000>;
+					hysteresis = <500>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				cpufreq_cooling_map0 {
+					trip = <&back_stage0>;
+					// min and max cooling state for this map
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map1 {
+					trip = <&back_stage1>;
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map2 {
+					trip = <&back_stage2>;
+					cooling-device = <&CPU0 0 1>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map3 {
+					trip = <&back_stage3>;
+					cooling-device = <&CPU0 1 2>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map4 {
+					trip = <&back_stage4>;
+					cooling-device = <&CPU0 2 3>;
+					contribution = <1024>;
+				};
+
+				wifi_cooling_map0 {
+					trip = <&back_stage0>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map1 {
+				trip = <&back_stage1>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map2 {
+					trip = <&back_stage2>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map3 {
+					trip = <&back_stage3>;
+					cooling-device = <&wifi_cool 0 1>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map4 {
+					trip = <&back_stage4>;
+					cooling-device = <&wifi_cool 1 2>;
+					contribution = <1024>;
+				};
+
+				gpufreq_cooling_map0 {
+					trip = <&back_stage0>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map1 {
+					trip = <&back_stage1>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map2 {
+					trip = <&back_stage2>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map3 {
+					trip = <&back_stage3>;
+					cooling-device = <&gpu 0 1>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map4 {
+					trip = <&back_stage4>;
+					cooling-device = <&gpu 1 1>;
+					contribution = <1024>;
+				};
+
+			}; /* cooling maps */
+		};
+
+		top_virtual {
+			polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			policy = "trip_step_wise";
+			thermal-sensors = <&top_virtual_sensor>;
+
+			trips {
+				top_stage0: trip-point@0 {
+					temperature = <55000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				top_stage1: trip-point@1 {
+					temperature = <56000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				top_stage2: trip-point@2 {
+					temperature = <57000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				top_stage3: trip-point@3 {
+					temperature = <58000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				top_stage4: trip-point@4 {
+					temperature = <59000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				top_trip_critical: trip-point@5 {
+					temperature = <60000>;
+					hysteresis = <500>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				cpufreq_cooling_map0 {
+					trip = <&top_stage0>;
+					// min and max cooling state for this map
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map1 {
+					trip = <&top_stage1>;
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map2 {
+					trip = <&top_stage2>;
+					cooling-device = <&CPU0 0 1>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map3 {
+					trip = <&top_stage3>;
+					cooling-device = <&CPU0 1 2>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map4 {
+					trip = <&top_stage4>;
+					cooling-device = <&CPU0 2 3>;
+					contribution = <1024>;
+				};
+
+				wifi_cooling_map0 {
+					trip = <&top_stage0>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map1 {
+					trip = <&top_stage1>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map2 {
+					trip = <&top_stage2>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map3 {
+					trip = <&top_stage3>;
+					cooling-device = <&wifi_cool 0 1>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map4 {
+					trip = <&top_stage4>;
+					cooling-device = <&wifi_cool 1 2>;
+					contribution = <1024>;
+				};
+
+				gpufreq_cooling_map0 {
+					trip = <&top_stage0>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map1 {
+					trip = <&top_stage1>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map2 {
+					trip = <&top_stage2>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map3 {
+					trip = <&top_stage3>;
+					cooling-device = <&gpu 0 1>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map4 {
+					trip = <&top_stage4>;
+					cooling-device = <&gpu 1 1>;
+					contribution = <1024>;
+				};
+			}; /* cooling maps */
+		};
+
+		front_virtual {
+		polling-delay = <1000>;
+			polling-delay-passive = <1000>;
+			policy = "trip_step_wise";
+			thermal-sensors = <&front_virtual_sensor>;
+
+			trips {
+				front_stage0: trip-point@0 {
+					temperature = <55000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				front_stage1: trip-point@1 {
+					temperature = <56000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				front_stage2: trip-point@2 {
+					temperature = <57000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				front_stage3: trip-point@3 {
+					temperature = <58000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				front_stage4: trip-point@4 {
+					temperature = <59000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				front_trip_critical: trip-point@5 {
+					temperature = <60000>;
+					hysteresis = <500>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				cpufreq_cooling_map0 {
+					trip = <&front_stage0>;
+					// min and max cooling state for this map
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map1 {
+					trip = <&front_stage1>;
+					cooling-device = <&CPU0 0 0>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map2 {
+					trip = <&front_stage2>;
+					cooling-device = <&CPU0 0 1>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map3 {
+					trip = <&front_stage3>;
+					cooling-device = <&CPU0 1 2>;
+					contribution = <1024>;
+				};
+				cpufreq_cooling_map4 {
+					trip = <&front_stage4>;
+					cooling-device = <&CPU0 2 3>;
+					contribution = <1024>;
+				};
+
+				wifi_cooling_map0 {
+					trip = <&front_stage0>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map1 {
+					trip = <&front_stage1>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map2 {
+					trip = <&front_stage2>;
+					cooling-device = <&wifi_cool 0 0>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map3 {
+					trip = <&front_stage3>;
+					cooling-device = <&wifi_cool 0 1>;
+					contribution = <1024>;
+				};
+				wifi_cooling_map4 {
+					trip = <&front_stage4>;
+					cooling-device = <&wifi_cool 1 2>;
+					contribution = <1024>;
+				};
+
+				gpufreq_cooling_map0 {
+					trip = <&front_stage0>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map1 {
+					trip = <&front_stage1>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map2 {
+					trip = <&front_stage2>;
+					cooling-device = <&gpu 0 0>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map3 {
+					trip = <&front_stage3>;
+					cooling-device = <&gpu 0 1>;
+					contribution = <1024>;
+				};
+				gpufreq_cooling_map4 {
+					trip = <&front_stage4>;
+					cooling-device = <&gpu 1 1>;
+					contribution = <1024>;
+				};
+			}; /* cooling maps */
+		};
+
+
+		a73_thermal: a73_thermal {
+			polling-delay = <1000>;
+			polling-delay-passive = <100>;
+			sustainable-power = <5160>;
+			thermal-sensors = <&a73_tsensor 0>;
+			trips {
+				a73critical: trip-point@0 {
+					temperature = <105000>;
+					hysteresis = <1000>;
+					type = "critical";
+				};
+			};
+		};
+
+		a53_thermal: a53_thermal {
+			polling-delay = <2000>;
+			polling-delay-passive = <1000>;
+			sustainable-power = <960>;
+			thermal-sensors = <&a53_tsensor 1>;
+			trips {
+				a53switch_on: trip-point@0 {
+					temperature = <85000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+				a53control: trip-point@1 {
+					temperature = <95000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+				a53hot: trip-point@2 {
+					temperature = <100000>;
+					hysteresis = <5000>;
+					type = "hot";
+				};
+				a53critical: trip-point@3 {
+					temperature = <105000>;
+					hysteresis = <1000>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				cpufreq_cooling_map1 {
+					trip = <&a53control>;
+					cooling-device = <&CPU4 0 8>;
+					contribution = <1024>;
+				};
+				cpucore_cooling_map {
+					trip = <&a53hot>;
+					cooling-device = <&cpucore_cool1 0 3>;
+					contribution = <1024>;
+				};
+			};
+		};
+
+		gpu_thermal: gpu_thermal {
+			polling-delay = <2000>;
+			polling-delay-passive = <1000>;
+			sustainable-power = <400>;
+			thermal-sensors = <&gpu_tsensor 2>;
+			trips {
+				gpuswitch_on: trip-point@0 {
+					temperature = <85000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+				gpucontrol: trip-point@1 {
+					temperature = <95000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+				gpucritical: trip-point@2 {
+					temperature = <105000>;
+					hysteresis = <1000>;
+					type = "critical";
+				};
+			};
+			cooling-maps {
+				gpufreq_cooling_map {
+					trip = <&gpucontrol>;
+					cooling-device = <&gpu 0 3>;
+					contribution = <1024>;
+				};
+			};
+		};
+	};
+	/*thermal zone end*/
+};

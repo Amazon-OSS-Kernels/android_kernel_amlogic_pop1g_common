@@ -1,0 +1,12 @@
+#!/bin/bash
+
+if [ -f /usr/bin/flex ]; then
+/usr/bin/flex $@
+elif [ -f /bin/flex ]; then
+/bin/flex $@
+elif [ -f /usr/local/bin/flex ]; then
+/usr/local/bin/flex $@
+else
+echo "Error! no flex tools, build kernel need flex"
+exit -1
+fi
