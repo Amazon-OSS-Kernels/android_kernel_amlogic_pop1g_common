@@ -1210,7 +1210,7 @@ void hdmirx_irq_hdcp_enable(bool enable)
 	}
 }
 
-void hdmirx_top_irq_en(bool flag)
+void hdmirx_top_irq_en(bool en, int lvl)
 {
 	u32 data32;
 
@@ -1219,9 +1219,9 @@ void hdmirx_top_irq_en(bool flag)
 		data32 |= (0    << 30); // [   30] aud_chg;
 		data32 |= (0    << 29); // [   29] hdmirx_sqofclk_fall;
 		data32 |= (0    << 28); // [   28] hdmirx_sqofclk_rise;
-		data32 |= (1    << 27); // [   27] de_rise_del_irq;
+		data32 |= (((lvl == IRQ_ALL_EN) ? 1 : 0) << 27); // [   27] de_rise_del_irq;
 		data32 |= (0    << 26); // [   26] last_emp_done;
-		data32 |= (1    << 25); // [   25] emp_field_done;
+		data32 |= (((lvl == IRQ_ALL_EN) ? 1 : 0) << 25); // [   25] emp_field_done;
 		data32 |= (0    << 23); // [   23] meter_stable_chg_cable;
 		data32 |= (0    << 19); // [   19] edid_addr2_intr
 		data32 |= (0    << 18); // [   18] edid_addr1_intr
@@ -1243,11 +1243,16 @@ void hdmirx_top_irq_en(bool flag)
 		data32 |= (0    << 0);
 		top_intr_maskn_value = data32;
 	} else {
-		/* top_irq_en bit[16:13] hdcp_sts */
-		/* bit27 DE rise */
-		top_intr_maskn_value = 0x28000001;
+		data32 = 0;
+		//hdmirx_sqofclk_fall
+		data32 |= (((lvl == IRQ_ALL_EN) ? 1 : 0) << 29);
+		//de_rise_irq: DE rise edge.
+		data32 |= (((lvl == IRQ_ALL_EN) ? 1 : 0) << 27);
+		//RX Controller IP interrupt.
+		data32 |= (1 << 0);
+		top_intr_maskn_value = data32;
 	}
-	if (flag)
+	if (en)
 		hdmirx_wr_top(TOP_INTR_MASKN, top_intr_maskn_value);
 	else
 		hdmirx_wr_top(TOP_INTR_MASKN, 0);
@@ -1539,9 +1544,9 @@ void set_scdc_cfg(int hpdlow, int pwrprovided)
 	case CHIP_ID_T7:
 	case CHIP_ID_T3:
 	case CHIP_ID_T5W:
-        hdmirx_wr_bits_cor(RX_C0_SRST2_AON_IVCRX, _BIT(5), 1);
-        udelay(1);
-        hdmirx_wr_bits_cor(RX_C0_SRST2_AON_IVCRX, _BIT(5), 0);
+		hdmirx_wr_bits_cor(RX_C0_SRST2_AON_IVCRX, _BIT(5), 1);
+		udelay(1);
+		hdmirx_wr_bits_cor(RX_C0_SRST2_AON_IVCRX, _BIT(5), 0);
 	default:
 		//hdmirx_wr_cor(RX_HPD_C_CTRL_AON_IVCRX, pwrprovided);
 		break;
@@ -2087,10 +2092,12 @@ bool rx_clr_tmds_valid(void)
 	if (rx.state >= FSM_SIG_STABLE) {
 		rx.state = FSM_WAIT_CLK_STABLE;
 		hdmirx_output_en(false);
-		hdmirx_top_irq_en(false);
+		hdmirx_top_irq_en(false, IRQ_ALL_EN);
 		if (log_level & VIDEO_LOG)
 			rx_pr("%s!\n", __func__);
 	}
+	if (rx.state < FSM_SIG_READY)
+		return ret;
 	if (rx.phy_ver == PHY_VER_TL1) {
 		wr_reg_hhi_bits(HHI_HDMIRX_PHY_MISC_CNTL0, MSK(3, 7), 0);
 		if (log_level & VIDEO_LOG)
@@ -3036,11 +3043,26 @@ bool rx_clkrate_monitor(void)
 	return changed;
 }
 
+static void hdmirx_cor_reset(void)
+{
+	ulong flags;
+	unsigned long dev_offset = 0;
+
+	if (rx.chip_id < CHIP_ID_T7)
+		return;
+	spin_lock_irqsave(&reg_rw_lock, flags);
+	dev_offset = rx_reg_maps[MAP_ADDR_MODULE_TOP].phy_addr;
+	wr_reg(MAP_ADDR_MODULE_TOP, dev_offset + TOP_SW_RESET, 1);
+	udelay(1);
+	wr_reg(MAP_ADDR_MODULE_TOP, dev_offset + TOP_SW_RESET, 0);
+	spin_unlock_irqrestore(&reg_rw_lock, flags);
+}
+
 void rx_afifo_monitor(void)
 {
 	if (rx.chip_id < CHIP_ID_T7)
 		return;
-	if (rx.state != FSM_SIG_READY)
+	if (rx.state != FSM_SIG_READY || !rx.aud_pll_clk_enable)
 		return;
 	if (rx_afifo_dbg_en) {
 		afifo_overflow_cnt = 0;
@@ -3052,12 +3074,12 @@ void rx_afifo_monitor(void)
 	hdmirx_wr_cor(RX_INTR4_PWD_IVCRX, 3);
 	if (rx.afifo_sts & 2) {
 		afifo_overflow_cnt++;
-		rx_aud_fifo_rst();
+		rx_aud_fifo_en(true);
 		if (log_level & AUDIO_LOG)
 			rx_pr("overflow\n");
 	} else if (rx.afifo_sts & 1) {
 		afifo_underflow_cnt++;
-		rx_aud_fifo_rst();
+		rx_aud_fifo_en(true);
 		if (log_level & AUDIO_LOG)
 			rx_pr("underflow\n");
 	} else {
@@ -3066,14 +3088,15 @@ void rx_afifo_monitor(void)
 		if (afifo_underflow_cnt)
 			afifo_underflow_cnt--;
 	}
-	//if (afifo_overflow_cnt > 150) {
-		//afifo_overflow_cnt = 0;
-		//hdmirx_output_en(false);
+	if (afifo_overflow_cnt > 150) {
+		afifo_overflow_cnt = 0;
+		hdmirx_output_en(false);
+		hdmirx_cor_reset();
 		//hdmirx_hbr2spdif(0);
 		//rx_set_cur_hpd(0, 5);
 		//rx.state = FSM_5V_LOST;
-		//rx_pr("!!force reset\n");
-	//}
+		rx_pr("!!force reset\n");
+	}
 	//if (afifo_underflow_cnt) {
 		//afifo_underflow_cnt = 0;
 		//rx_aud_fifo_rst();
@@ -3597,7 +3620,7 @@ void hdmirx_hw_config(void)
 		aml_phy_switch_port();
 	hdmirx_phy_init();
 	//if (rx.chip_id < CHIP_ID_T7)
-		//hdmirx_top_irq_en(true);
+		//hdmirx_top_irq_en(true, IRQ_ALL_EN);
 	rx_pr("%s  %d Done!\n", __func__, rx.port);
 	/* hdmi reset will cause cec not working*/
 	/* cec modult need reset */
@@ -3613,7 +3636,7 @@ void hdmirx_hw_probe(void)
 {
 	if (rx.chip_id < CHIP_ID_T7)
 		hdmirx_wr_top(TOP_MEM_PD, 0);
-	hdmirx_top_irq_en(false);
+	hdmirx_top_irq_en(false, IRQ_ALL_EN);
 	hdmirx_wr_top(TOP_SW_RESET, 0);
 	clk_init();
 	TOP_init();
@@ -3645,7 +3668,7 @@ void hdmirx_hw_probe(void)
 	hdmirx_wr_top(TOP_PORT_SEL, 0x10);
 	hdmirx_wr_top(TOP_INTR_STAT_CLR, ~0);
 	//if (rx.chip_id < CHIP_ID_T7)
-		//hdmirx_top_irq_en(true);
+		//hdmirx_top_irq_en(true, IRQ_ALL_EN);
 	rx_pr("%s Done!\n", __func__);
 }
 
@@ -3658,9 +3681,11 @@ void rx_audio_pll_sw_update(void)
 {
 	hdmirx_wr_bits_top(TOP_ACR_CNTL_STAT, _BIT(11), 1);
 
-	hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 1);
-	udelay(1);
-	hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 0);
+	if (rx.chip_id > CHIP_ID_T7) {
+		hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 1);
+		udelay(1);
+		hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 0);
+	}
 }
 
 /*
@@ -3724,13 +3749,15 @@ bool is_aud_pll_error(void)
 	return ret;
 }
 
-void rx_aud_fifo_rst(void)
+void rx_aud_fifo_en(bool en)
 {
 	//u8 tmp;
+	if (rx.chip_id < CHIP_ID_T7)
+		return;
 
 	hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 1);
-	udelay(1);
-	hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 0);
+	if (en)
+		hdmirx_wr_bits_cor(RX_PWD_SRST_PWD_IVCRX, _BIT(1), 0);
 	//tmp = rd_reg_clk_ctl(RX_CLK_CTRL2);
 	//tmp &= ~(1 << 8);// [	8] clk_en for cts_hdmirx_aud_pll_clk
 	//wr_reg_clk_ctl(RX_CLK_CTRL2, tmp);
@@ -3741,6 +3768,15 @@ void rx_aud_fifo_rst(void)
 		//rx_pr("aud pll rst\n");
 }
 
+void rx_pll_clk_enable(void)
+{
+	int tmp = 0;
+
+	tmp = rd_reg_clk_ctl(RX_CLK_CTRL2);
+	tmp |= (1 << 8); //[8] clk_en for cts_hdmirx_aud_pll_clk
+	wr_reg_clk_ctl(RX_CLK_CTRL2, tmp);
+	rx_pr("%s!\n", __func__);
+}
 /*
  * rx_aud_pll_ctl - audio pll config
  */
@@ -3752,9 +3788,7 @@ void rx_aud_pll_ctl(bool en)
 	if (rx.chip_id >= CHIP_ID_TL1) {
 		if (rx.chip_id == CHIP_ID_T7) {
 			if (en) {
-				tmp = rd_reg_clk_ctl(RX_CLK_CTRL2);
-				tmp |= (1 << 8);// [    8] clk_en for cts_hdmirx_aud_pll_clk
-				wr_reg_clk_ctl(RX_CLK_CTRL2, tmp);
+				rx.aud_pll_on = true;
 				/* AUD_CLK=N/CTS*TMDS_CLK */
 				hdmirx_wr_amlphy(HHI_AUD_PLL_CNTL_T7, 0x40001540);
 				/* use mpll */
@@ -3771,6 +3805,7 @@ void rx_aud_pll_ctl(bool en)
 						  hdmirx_rd_amlphy(HHI_AUD_PLL_CNTL_I_T7));
 				rx_audio_pll_sw_update();
 			} else {
+				rx.aud_pll_on = false;
 				/* disable pll, into reset mode */
 				hdmirx_wr_amlphy(HHI_AUD_PLL_CNTL_T7, 0x0);
 				tmp = rd_reg_clk_ctl(RX_CLK_CTRL2);
@@ -4144,6 +4179,49 @@ void rx_get_video_info(void)
 	rx_get_interlaced();
 }
 
+void hdmirx_set_vp_mapping(enum colorspace_e cs)
+{
+	u32 data32 = 0;
+
+	switch (cs) {
+	case E_COLOR_YUV422:
+		data32 |= 3 << 9;
+		data32 |= 3 << 6;
+		data32 |= 3 << 3;
+		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX, data32 & 0xff);
+		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX + 1, (data32 >> 8) & 0xff);
+		data32 = hdmirx_rd_top(TOP_VID_CNTL);
+		data32 &= (~(0x7 << 24));
+		data32 |= 1 << 24;
+		hdmirx_wr_top(TOP_VID_CNTL, data32);
+		break;
+	case E_COLOR_YUV420:
+	case E_COLOR_RGB:
+		data32 |= 2 << 9;
+		data32 |= 1 << 6;
+		data32 |= 0 << 3;
+		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX, data32 & 0xff);
+		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX + 1, (data32 >> 8) & 0xff);
+		data32 = hdmirx_rd_top(TOP_VID_CNTL);
+		data32 &= (~(0x7 << 24));
+		data32 |= 0 << 24;
+		hdmirx_wr_top(TOP_VID_CNTL, data32);
+		break;
+	case E_COLOR_YUV444:
+	default:
+		data32 |= 2 << 9;
+		data32 |= 1 << 6;
+		data32 |= 0 << 3;
+		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX, data32 & 0xff);
+		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX + 1, (data32 >> 8) & 0xff);
+		data32 = hdmirx_rd_top(TOP_VID_CNTL);
+		data32 &= (~(0x7 << 24));
+		data32 |= 2 << 24;
+		hdmirx_wr_top(TOP_VID_CNTL, data32);
+		break;
+	}
+}
+
 /*
  * hdmirx_set_video_mute - video mute
  * @mute: mute enable or disable
@@ -4184,7 +4262,6 @@ void set_dv_ll_mode(bool en)
  */
 void hdmirx_config_video(void)
 {
-	u32 data32 = 0;
 	u32 temp = 0;
 	u8 data8;
 
@@ -4198,48 +4275,12 @@ void hdmirx_config_video(void)
 	set_dv_ll_mode(false);
 	hdmirx_output_en(true);
 	rx_irq_en(true);
-	hdmirx_top_irq_en(true);
+	hdmirx_top_irq_en(true, IRQ_ALL_EN);
 
 	if (rx.chip_id < CHIP_ID_T7)
 		return;
 
-	switch (temp) {
-	case E_COLOR_YUV422:
-		data32 |= 3 << 9;
-		data32 |= 3 << 6;
-		data32 |= 3 << 3;
-		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX, data32 & 0xff);
-		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX + 1, (data32 >> 8) & 0xff);
-		data32 = hdmirx_rd_top(TOP_VID_CNTL);
-		data32 &= (~(0x7 << 24));
-		data32 |= 1 << 24;
-		hdmirx_wr_top(TOP_VID_CNTL, data32);
-		break;
-	case E_COLOR_YUV420:
-	case E_COLOR_RGB:
-		data32 |= 2 << 9;
-		data32 |= 1 << 6;
-		data32 |= 0 << 3;
-		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX, data32 & 0xff);
-		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX + 1, (data32 >> 8) & 0xff);
-		data32 = hdmirx_rd_top(TOP_VID_CNTL);
-		data32 &= (~(0x7 << 24));
-		data32 |= 0 << 24;
-		hdmirx_wr_top(TOP_VID_CNTL, data32);
-		break;
-	case E_COLOR_YUV444:
-	default:
-		data32 |= 2 << 9;
-		data32 |= 1 << 6;
-		data32 |= 0 << 3;
-		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX, data32 & 0xff);
-		hdmirx_wr_cor(VP_INPUT_MAPPING_VID_IVCRX + 1, (data32 >> 8) & 0xff);
-		data32 = hdmirx_rd_top(TOP_VID_CNTL);
-		data32 &= (~(0x7 << 24));
-		data32 |= 2 << 24;
-		hdmirx_wr_top(TOP_VID_CNTL, data32);
-	break;
-	}
+	hdmirx_set_vp_mapping(temp);
 
 	if (rx.chip_id == CHIP_ID_T7) {
 		/* repeatition config */
@@ -5084,6 +5125,8 @@ void aml_phy_init(void)
  */
 void hdmirx_phy_init(void)
 {
+	if (!rx_get_hdmi5v_sts() && hdcp14_on)
+		return;
 	if (rx.chip_id >= CHIP_ID_TL1)
 		aml_phy_init();
 	else

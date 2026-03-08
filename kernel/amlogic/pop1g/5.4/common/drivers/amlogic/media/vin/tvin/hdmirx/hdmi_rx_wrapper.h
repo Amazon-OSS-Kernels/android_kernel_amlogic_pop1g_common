@@ -22,6 +22,14 @@
 #define TMDS_VALID_EN		0x1000
 #define ECC_ERR_CNT_EN      0x2000
 
+/*
+ * audio fifo stable time
+ * 1) Enable PLL phy 900ms((80-5)*12) earlier
+ * 2) Enable audio clock after signal stable for 4044((0x16f-0x1e)*12)ms
+ */
+#define PLL_EN_EARLY_TIME 0x50
+#define AUDIO_CLK_EN_AFTER_SIG_STABLE 0x16f
+
 /* aud sample rate stable range */
 /* #define AUD_SR_RANGE 2000 */
 #define PHY_REQUEST_CLK_MIN	170000000
@@ -140,6 +148,7 @@ void rx_audio_pll_sw_update(void);
 void rx_acr_info_sw_update(void);
 void rx_sw_reset(int level);
 void rx_aud_pll_ctl(bool en);
+void rx_pll_clk_enable(void);
 void hdmirx_timer_handler(struct timer_list *t);
 void rx_tmds_resource_allocate(struct device *dev);
 void rx_emp_resource_allocate(struct device *dev);

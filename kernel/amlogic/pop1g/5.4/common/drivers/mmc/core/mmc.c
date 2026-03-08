@@ -777,130 +777,6 @@ static int mmc_compare_ext_csds(struct mmc_card *card, unsigned bus_width)
 	return err;
 }
 
-int mmc_get_pe_count(struct mmc_card *card, u8 *buf, unsigned int len)
-{
-	int err;
-	if (!card || !buf)
-		return -EINVAL;
-	err = mmc_send_pe_count(card, MMC_GEN_CMD, buf, len);
-	return err;
-}
-
-int mmc_get_koixia_health_report(struct mmc_host *host, struct mmc_card *card, u8 *buf)
-{
-	struct vendor_command_data *cmd_data;
-	int err = 0;
-
-	u8 d_data[3] = {0};
-	u8 password[4] = {0x00, 0x29, 0x48, 0x23};
-
-	cmd_data = kzalloc(512, GFP_KERNEL);
-	if (!cmd_data)
-		return -ENOMEM;
-
-	cmd_data->sub_number = 0;
-	memcpy(cmd_data->dummy_data, d_data, 3);
-	memcpy(cmd_data->block_cnt, password, 4);
-
-	/* 1st CMD */
-	err = mmc_send_vendor_cmd56_write(host, card, cmd_data, 0);
-	if (err != 0)
-		pr_err("%s @ %d err:%d cmd56 write error\n", __func__, __LINE__, err);
-
-	/* 2nd CMD */
-	err = mmc_send_vendor_cmd56_read(host, card, 1, buf);
-	if (err != 0)
-		pr_err("%s @ %d err:%d cmd56 read error\n", __func__, __LINE__, err);
-
-	kfree(cmd_data);
-	return err;
-}
-
-int mmc_get_koixia_erase_count(struct mmc_host *host, struct mmc_card *card, u8 *buf)
-{
-	struct vendor_command_data *cmd_data;
-	int err = 0;
-	u8 d_data[3] = {0};
-	u8 password[4] = {0x26, 0xE9, 0x01, 0xEB};
-
-	cmd_data = kzalloc(512, GFP_KERNEL);
-	if (!cmd_data)
-		return -ENOMEM;
-
-	cmd_data->sub_number = 0x7;
-	memcpy(cmd_data->dummy_data, d_data, 3);
-	memcpy(cmd_data->block_cnt, password, 4);
-
-	/* 1st CMD */
-	err = mmc_send_vendor_cmd56_write(host, card, cmd_data, 0);
-	if (err != 0)
-		pr_err("%s @ %d cmd56 write error %d\n", __func__, __LINE__, err);
-
-	/* 2nd CMD */
-	err = mmc_send_vendor_cmd56_read(host, card, 1, buf);
-	if (err != 0)
-		pr_err("%s @ %d cmd56 read error %d\n", __func__, __LINE__, err);
-
-	kfree(cmd_data);
-	return err;
-}
-
-int mmc_get_hynix_health_report(struct mmc_host *host, struct mmc_card *card)
-{
-	int err = 0;
-
-	/* 1st CMD */
-	err = mmc_send_vendor_cmd60(host, 0x534D4900);
-	if (err != 0)
-		pr_err("%s @ %d cmd60 error %d\n", __func__, __LINE__, err);
-
-	/* 2nd CMD */
-	err = mmc_send_vendor_cmd60(host, 0x48525054);
-	if (err != 0)
-		pr_err("%s @ %d cmd60 error %d\n", __func__, __LINE__, err);
-
-	return err;
-}
-
-int mmc_get_hynix_erase_count(struct mmc_host *host, struct mmc_card *card, u8 *buf)
-{
-	int err = 0;
-
-	/* 1st CMD */
-	err = mmc_send_vendor_cmd60(host, 0x534D4900);
-	if (err != 0)
-		pr_err("%s @ %d cmd60 error %d\n", __func__, __LINE__, err);
-
-	/* 2nd CMD */
-	err = mmc_send_vendor_cmd60(host, 0x45434E54);
-	if (err != 0)
-		pr_err("%s @ %d cmd60 error %d\n", __func__, __LINE__, err);
-
-	/* 3rd CMD */
-	err = mmc_send_cmd18_get_erase_count(host, card, buf);
-	if (err != 0)
-		pr_err("%s @ %d cmd18 get erase count error %d\n", __func__, __LINE__, err);
-
-	return err;
-}
-
-int mmc_get_wd_device_report(struct mmc_card *card, unsigned char *buf, int len)
-{
-	int err;
-
-	/* 1st CMD */
-	err = mmc_send_vendor_wd_cmd62(card);
-	if (err != 0)
-		pr_err("%s:%d err:%d cmd62 error\n", __func__, __LINE__, err);
-
-	/* 2nd CMD */
-	err = mmc_send_vendor_wd_cmd63(card, buf, len);
-	if (err != 0)
-		pr_err("%s:%d err:%d cmd63 error\n", __func__, __LINE__, err);
-
-	return err;
-}
-
 static const unsigned char rawData[512] = {
 	0xA0, 0x17, 0xCB, 0x47, 0x72, 0xCB, 0x00, 0xEA, 0x35, 0xAA, 0x8A, 0x8A,
 	0x4B, 0x90, 0xEE, 0x5E, 0xE8, 0x50, 0x4C, 0x2E, 0x09, 0xB8, 0xE3, 0x3B,
@@ -990,10 +866,10 @@ MMC_DEV_ATTR(name, "%s\n", card->cid.prod_name);
 MMC_DEV_ATTR(oemid, "0x%04x\n", card->cid.oemid);
 MMC_DEV_ATTR(prv, "0x%x\n", card->cid.prv);
 MMC_DEV_ATTR(rev, "0x%x\n", card->ext_csd.rev);
-MMC_DEV_ATTR(pre_eol_info, "0x%02x\n", card->ext_csd.pre_eol_info);
-MMC_DEV_ATTR(life_time, "0x%02x 0x%02x\n",
-	card->ext_csd.device_life_time_est_typ_a,
-	card->ext_csd.device_life_time_est_typ_b);
+// MMC_DEV_ATTR(pre_eol_info, "0x%02x\n", card->ext_csd.pre_eol_info);
+// MMC_DEV_ATTR(life_time, "0x%02x 0x%02x\n",
+//	card->ext_csd.device_life_time_est_typ_a,
+//	card->ext_csd.device_life_time_est_typ_b);
 MMC_DEV_ATTR(serial, "0x%08x\n", card->cid.serial);
 MMC_DEV_ATTR(enhanced_area_offset, "%llu\n",
 		card->ext_csd.enhanced_area_offset);
@@ -1038,163 +914,106 @@ static ssize_t mmc_dsr_show(struct device *dev,
 
 static DEVICE_ATTR(dsr, S_IRUGO, mmc_dsr_show, NULL);
 
-static ssize_t mmc_health_repo_show(struct device *dev,
+static ssize_t mmc_device_report_show(struct device *dev,
 			    struct device_attribute *attr,
 			    char *buf)
 {
 	struct mmc_card *card = mmc_dev_to_card(dev);
-	struct mmc_host *host = card->host;
-	unsigned char *buf_new = NULL;
-	u8 *ext_csd;
+	unsigned char *new_buf = NULL;
 	int ret = 0, i = 0, n = 0, len = 512;
 
-	mmc_get_card(card, NULL);
 	if (card->cid.manfid == 0x15)
 	{
 		/* samsung emmc , should check ext_csd[493] first, check if really need */
-		buf_new = kzalloc(len, GFP_KERNEL);
-		ret = mmc_get_samsung_device_report(card, buf_new, len);
-          
+		new_buf = kzalloc(len, GFP_KERNEL);
+		mmc_get_card(card, NULL);
+		ret = mmc_get_samsung_device_report(card, new_buf, len);
+		mmc_put_card(card, NULL);
+
 		if(ret != 0)
 		{
 			pr_err("%s:%d get report error:%d\n", __func__, __LINE__, ret);
-			kfree(buf_new);
+			kfree(new_buf);
 			return -1;
 		}
 
 		for (i = 0; i < len; i++)
-			n += sprintf(buf + n, "%02x", buf_new[i]);
+			n += sprintf(buf + n, "%02x", new_buf[i]);
 
 		n += sprintf(buf + n, "\n");
-		kfree(buf_new);
-	} else if (card->cid.manfid == 0x11) {
-		buf_new = kzalloc(512, GFP_KERNEL);
-		if (!buf_new) {
-			ret = -ENOMEM;
-		} else {
-			ret = mmc_get_pe_count(card, buf_new, 512);
-			if (!ret) {
-				for (i = 0; i < 512; i++)
-					n += sprintf(buf + n, "%02x", buf_new[i]);
-				n += sprintf(buf + n, "\n");
-			}
-			kfree(buf_new);
-		}
-	} else if (card->cid.manfid == 0x90) {
-		int i_start = 0;
-		int report_size = 512;
-		if (card->cid.prod_name[0] == 0x68 && card->cid.prod_name[1] == 0x41) {
-			i_start = 254;
-			report_size = 48;
-			ret = mmc_get_ext_csd_with_arg(card, &ext_csd, 0x53454852);
-                }
-		else {
-			ret = mmc_get_hynix_health_report(host, card);
-			if (!ret) {
-				/* 3rd CMD */
-				ret = mmc_get_ext_csd(card, &ext_csd);
-			}
-                }
-		if (ret != 0) {
-			pr_err("%s @ %d get ext_csd error %d\n", __func__, __LINE__, ret);
-                }
-		else if (ext_csd) {
-			for (i = i_start; i < (i_start + report_size); i++) {
-				n += sprintf(buf + n, "%02x", ext_csd[i]);
-                        }
-			n += sprintf(buf + n, "\n");
-			kfree(ext_csd);
-		}
-	} else if (card->cid.manfid == 0x45) {
-		buf_new = kzalloc(512, GFP_KERNEL);
-		if (!buf_new) {
-			ret = -ENOMEM;
-		} else {
-			ret = mmc_get_wd_device_report(card, buf_new, 512);
-			if (!ret) {
-				for (i = 0; i < 512; i++)
-					n += sprintf(buf + n, "%02x", buf_new[i]);
-				n += sprintf(buf + n, "\n");
-			}
-			kfree(buf_new);
-		}
+		kfree(new_buf);
 	}
 
-	mmc_put_card(card, NULL);
 	return (ssize_t)n;
 }
 
-static DEVICE_ATTR(health_repo, S_IRUGO, mmc_health_repo_show, NULL);
+static DEVICE_ATTR(device_report, S_IRUGO, mmc_device_report_show, NULL);
 
-static ssize_t mmc_erase_count_show(struct device *dev,
-				struct device_attribute *attr,
-				 char *buf)
+static ssize_t mmc_life_time_show(struct device *dev,
+			    struct device_attribute *attr,
+			    char *buf)
 {
-	int ret = 0, i = 0;
-	int start_byte = 0;
-	ssize_t n = 0;
-	ssize_t erase_count_size = 0, show_size = 0;
-	u8 *new_buf = NULL;
 	struct mmc_card *card = mmc_dev_to_card(dev);
-	struct mmc_host *host = card->host;
-
-	if (card->cid.manfid == 0x11) {
-		erase_count_size = 512;
-		show_size = 512;
-	} else if (card->cid.manfid == 0x90) {
-		erase_count_size = 16384;
-		/*This limite by sysfs buffer(PAGE_SIZE),
-		  we will show 4096 byte */
-		show_size = 2047;
-	} else if (card->cid.manfid == 0x45) {
-		/* Sandisk erase count in device repor */
-		*buf = '\n';
-		return 1;
-	}
-
-	new_buf = kzalloc(erase_count_size, GFP_KERNEL);
-	if (!new_buf) {
-		pr_err("%s: alloc memory fail\n", __func__);
-		return -ENOMEM;
-	}
+	u8 *ext_csd;
+	int err = 0;
 
 	mmc_get_card(card, NULL);
-
-	if (card->cid.manfid == 0x11)
-		ret = mmc_get_koixia_erase_count(host, card, new_buf);
-	else if (card->cid.manfid == 0x90) {
-		if (card->cid.prod_name[0] == 0x68 && card->cid.prod_name[1] == 0x41) {
-			u8* ext_csd = NULL;
-			ret = mmc_get_ext_csd_with_arg(card, &ext_csd, 0x53454852);
-			if (ret == 0 && ext_csd) {
-				if (ext_csd) {
-					memcpy(new_buf, ext_csd, 512);
-					kfree(ext_csd);
-					show_size = 32;
-					start_byte = 270;
-				}
-			}
-		}
-		else {
-			ret = mmc_get_hynix_erase_count(host, card, new_buf);
+	err = mmc_get_ext_csd(card, &ext_csd);
+	if (err) {
+		/* If the host or the card can't do the switch,
+		 * fail more gracefully. */
+		if ((err != -EINVAL)
+		 && (err != -ENOSYS)
+		 && (err != -EFAULT)) {
+			mmc_put_card(card, NULL);
+			return err;
 		}
 	}
-
-	if (ret != 0)
-		pr_err("%s:%d get report error:%d\n", __func__, __LINE__, ret);
-
 	mmc_put_card(card, NULL);
 
-	for (i = 0; i < show_size; i++)
-		n += sprintf(buf + n, "%02x", new_buf[i]);
-	n += sprintf(buf + n, "\n");
+	card->ext_csd.device_life_time_est_typ_a =
+			ext_csd[EXT_CSD_DEVICE_LIFE_TIME_EST_TYP_A];
+	card->ext_csd.device_life_time_est_typ_b =
+			ext_csd[EXT_CSD_DEVICE_LIFE_TIME_EST_TYP_B];
 
-	kfree(new_buf);
-	return n;
+	kfree(ext_csd);
+	return sprintf(buf, "0x%02x 0x%02x\n",
+			card->ext_csd.device_life_time_est_typ_a,
+			card->ext_csd.device_life_time_est_typ_b);
 }
 
+static DEVICE_ATTR(life_time, S_IRUGO, mmc_life_time_show, NULL);
 
-static  DEVICE_ATTR(erase_count, S_IRUGO, mmc_erase_count_show, NULL);
+static ssize_t mmc_pre_eol_info_show(struct device *dev,
+			    struct device_attribute *attr,
+			    char *buf)
+{
+	struct mmc_card *card = mmc_dev_to_card(dev);
+	u8 *ext_csd;
+	int err = 0;
+
+	mmc_get_card(card, NULL);
+	err = mmc_get_ext_csd(card, &ext_csd);
+	if (err) {
+		/* If the host or the card can't do the switch,
+		 * fail more gracefully. */
+		if ((err != -EINVAL)
+		 && (err != -ENOSYS)
+		 && (err != -EFAULT)) {
+			mmc_put_card(card, NULL);
+			return err;
+		}
+	}
+	mmc_put_card(card, NULL);
+
+	card->ext_csd.pre_eol_info = ext_csd[EXT_CSD_PRE_EOL_INFO];
+
+	kfree(ext_csd);
+	return sprintf(buf, "0x%02x\n",
+			card->ext_csd.pre_eol_info);
+}
+
+static DEVICE_ATTR(pre_eol_info, S_IRUGO, mmc_pre_eol_info_show, NULL);
 
 static struct attribute *mmc_std_attrs[] = {
 	&dev_attr_cid.attr,
@@ -1221,8 +1040,7 @@ static struct attribute *mmc_std_attrs[] = {
 	&dev_attr_ocr.attr,
 	&dev_attr_rca.attr,
 	&dev_attr_dsr.attr,
-	&dev_attr_health_repo.attr,
-	&dev_attr_erase_count.attr,
+	&dev_attr_device_report.attr,
 	&dev_attr_cmdq_en.attr,
 	NULL,
 };

@@ -720,6 +720,7 @@ static void hdcp_req_reauth_whandler(struct work_struct *work)
 	if (hdev->suspend_flag) {
 		pr_hdcp_info(L_1, "suspend, no need re-auth\n");
 		mutex_unlock(&hdev->hdmimode_mutex);
+		return;
 	}
 	if (!hdev->hpd_state) {
 		pr_hdcp_info(L_1, "hdmitx hpd low, no need re-auth\n");
@@ -740,7 +741,8 @@ static void hdcp_req_reauth_whandler(struct work_struct *work)
 	 * hdcp_reauth_dbg == 4 is only for debug purpose
 	 */
 	if (hdcp_reauth_dbg == 1) {
-		//hdmitx21_video_mute_op(0, VIDEO_MUTE_PATH_3);
+		/* before re-auth, do both video mute + avmute */
+		hdmitx21_video_mute_op(0, VIDEO_MUTE_PATH_3);
 		hdmitx21_av_mute_op(SET_AVMUTE, AVMUTE_PATH_2);
 		msleep_interruptible(avmute_ms);
 		hdmitx21_disable_hdcp(hdev);
@@ -751,7 +753,15 @@ static void hdcp_req_reauth_whandler(struct work_struct *work)
 		if (hdev->hdcp_mode) {
 			if (p_hdcp->req_reauth_ver == 0 ||
 				p_hdcp->req_reauth_ver == hdev->hdcp_mode) {
+				/* only for debug purpose, if hdcp auth already
+				 * done, and hdcp mode equals that of upstream
+				 * request auth mode, then ignore this auth request.
+				 * just notify downstream ksv list to hdmirx
+				 * side in case hdmirx side has cleared it.
+				 */
 				pr_info("topology not changed, no need hdcp re-auth\n");
+				schedule_delayed_work(&p_hdcp->ksv_notify_wk, 0);
+				mutex_unlock(&hdev->hdmimode_mutex);
 				return;
 			}
 		}
@@ -1810,6 +1820,9 @@ static int  hdmitx21_hdcp_stat_monitor(void *data)
 				}
 			}
 			hdmitx21_hdcp_status(hdmi21_authenticated);
+			/* clear mute after auth pass: for re-auth */
+			if (hdmi21_authenticated)
+				hdmitx21_video_mute_op(1, VIDEO_MUTE_PATH_3);
 			/* self cleared after filter period expired */
 			hdev->need_filter_hdcp_off = false;
 			auth_stat = hdmi21_authenticated;

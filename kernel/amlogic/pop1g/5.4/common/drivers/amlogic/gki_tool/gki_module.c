@@ -20,13 +20,14 @@
 #include <linux/amlogic/gki_module.h>
 #include "gki_tool.h"
 
+#define MAX_OPTION_VAL_LEN 256
 static char cmdline[8192];
 
 static void parse_option(char *cmdline, const char *option,
 			 int (*fn)(char *str))
 {
 	char *str = cmdline;
-	static char buf[1024];
+	char buf[MAX_OPTION_VAL_LEN];
 
 	memset(buf, 0, sizeof(buf));
 
@@ -35,7 +36,7 @@ static void parse_option(char *cmdline, const char *option,
 			char *p = buf;
 
 			str += strlen(option);
-			while (*str != ' ' || !*str)
+			while ((*str != ' ' || !*str) && p < buf + MAX_OPTION_VAL_LEN - 1)
 				*p++ = *str++;
 
 			if (gki_tool_debug)

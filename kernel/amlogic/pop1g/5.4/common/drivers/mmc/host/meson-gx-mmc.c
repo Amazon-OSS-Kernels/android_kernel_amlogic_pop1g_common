@@ -2585,6 +2585,8 @@ static void aml_emmc_hs400_v5(struct mmc_host *mmc)
 		set_emmc_cmd_sample(mmc);
 		cmd_size = set_emmc_cmd_delay(mmc, 1);
 		pr_debug(">>>cmd_size:%u\n", cmd_size);
+		if (cmd_size >= EMMC_CMD_WIN_FULL_SIZE)
+			cmd_size = set_emmc_cmd_delay(mmc, 0);
 	}
 	emmc_ds_manual_sht(mmc);
 }

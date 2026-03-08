@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause) */
 /*
- * Copyright (c) 2015-2022, Amlogic, Inc. 
+ * Copyright (c) 2015-2022, Amlogic, Inc.
  */
 
 #ifndef __DATA_PIPE_H__

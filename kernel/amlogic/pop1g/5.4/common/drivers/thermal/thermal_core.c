@@ -465,6 +465,12 @@ static void handle_critical_trips(struct thermal_zone_device *tz,
 			thermal_emergency_poweroff();
 			orderly_poweroff(true);
 #endif
+			/*
+			 *Worst of the worst case trigger emergency restart
+			 */
+			WARN(1, "Attempting emergency_restart: Temperature too high\n");
+			emergency_restart();
+			WARN(1, "Attempting kernel_restart: Temperature too high\n");
 			kernel_restart(NULL);
 			power_off_triggered = true;
 		}

@@ -3139,7 +3139,11 @@ static ssize_t aud_cap_show(struct device *dev,
 						pos += snprintf(buf + pos, PAGE_SIZE, "%s/",
 							aud_sampling_frequency[j + 1]);
 				}
-				pos += snprintf(buf + pos - 1, PAGE_SIZE, " kHz\n");
+				pos += snprintf(buf + pos - 1, PAGE_SIZE, " kHz, ") - 1;
+				pos += snprintf(buf + pos, PAGE_SIZE, "Level 0x%x, ",
+					prxcap->RxAudioCap[i].channel_num_max);
+				pos += snprintf(buf + pos, PAGE_SIZE, "Profile 0x%x\n",
+					(prxcap->RxAudioCap[i].cc3 & 0x1));
 			}
 			continue;
 		}

@@ -304,7 +304,9 @@ void hdmirx_fsm_var_init(void)
 		clk_unstable_max = 100;
 		esd_phy_rst_max = 4;
 		pll_unlock_max = 30;
-		stable_check_lvl = 0x17df;
+		//Color space change is not used as a
+		//judgment condition for signal unstable
+		stable_check_lvl = 0x17cf;
 		pll_lock_max = 2;
 		err_cnt_sum_max = 10;
 		hpd_wait_max = 40;
@@ -325,11 +327,13 @@ void hdmirx_fsm_var_init(void)
 		hbr_force_8ch = 1; //use it to enable hdr2spdif
 		sig_stable_err_max = 5;
 		sig_stable_max = 10;
-		dwc_rst_wait_cnt_max = 5; //for repeater
+		dwc_rst_wait_cnt_max = PLL_EN_EARLY_TIME; //for repeater
 		clk_unstable_max = 100;
 		esd_phy_rst_max = 8;
 		pll_unlock_max = 30;
-		stable_check_lvl = 0x7d3;
+		//do not to check colorspace changes
+		//Vdin can adapt it automatically
+		stable_check_lvl = 0x7c3;
 		pll_lock_max = 2;
 		err_cnt_sum_max = 10;
 		hpd_wait_max = 40;
@@ -343,7 +347,7 @@ void hdmirx_fsm_var_init(void)
 		diff_line_th = 1;
 		/* (25hz-24hz)/2 = 50/100 */
 		diff_frame_th = 40;
-		aud_sr_stb_max = 30;
+		aud_sr_stb_max = AUDIO_CLK_EN_AFTER_SIG_STABLE;
 		err_dbg_cnt_max = 500;
 		clk_stable_max = 3;
 		break;
@@ -1015,7 +1019,7 @@ irqreturn_t irq_handler(int irq, void *params)
 	}
 	if (irq_err_cnt >= irq_err_max) {
 		rx_pr("DE ERR\n");
-		hdmirx_top_irq_en(false);
+		hdmirx_top_irq_en(false, IRQ_ALL_EN);
 		hdmirx_output_en(false);
 		if (rx.state > FSM_WAIT_CLK_STABLE)
 			rx.state = FSM_WAIT_CLK_STABLE;
@@ -1651,6 +1655,22 @@ bool rx_is_nosig(void)
 	return rx.no_signal;
 }
 
+static bool rx_is_color_space_stable(void)
+{
+	bool ret = true;
+
+	if (rx.chip_id < CHIP_ID_T7)
+		return ret;
+
+	if (rx.pre.colorspace != rx.cur.colorspace) {
+		ret = false;
+		if (log_level & VIDEO_LOG)
+			rx_pr("colorspace(%d=>%d),",
+			      rx.pre.colorspace,
+			      rx.cur.colorspace);
+	}
+	return ret;
+}
 /*
  * check timing info
  */
@@ -1700,15 +1720,6 @@ static bool rx_is_timing_stable(void)
 				rx_pr("vtotal(%d=>%d),",
 				      rx.pre.vtotal,
 				      rx.cur.vtotal);
-		}
-	}
-	if (stable_check_lvl & COLSPACE_EN) {
-		if (rx.pre.colorspace != rx.cur.colorspace) {
-			ret = false;
-			if (log_level & VIDEO_LOG)
-				rx_pr("colorspace(%d=>%d),",
-				      rx.pre.colorspace,
-				      rx.cur.colorspace);
 		}
 	}
 	if (stable_check_lvl & REFRESH_RATE_EN) {
@@ -2751,7 +2762,7 @@ void hdmirx_close_port(void)
 	/* when exit hdmi, disable termination & hpd of specific port */
 	if (disable_port_en)
 		rx_set_port_hpd(disable_port_num, 0);
-	hdmirx_top_irq_en(false);
+	hdmirx_top_irq_en(false, IRQ_ALL_EN);
 	if (hdmirx_repeat_support())
 		hdmitx_reauth_request(UPSTREAM_INACTIVE);
 	/* extcon_set_state_sync(rx.rx_excton_open, EXTCON_DISP_HDMI, 0); */
@@ -3141,7 +3152,7 @@ void rx_main_state_machine(void)
 			rx_dwc_reset();
 			hdmirx_output_en(true);
 			rx_irq_en(true);
-			hdmirx_top_irq_en(true);
+			hdmirx_top_irq_en(true, IRQ_PWR_EN_ONLY);
 			rx.err_code = ERR_NONE;
 			rx.state = FSM_SIG_WAIT_STABLE;
 		} else {
@@ -3174,10 +3185,7 @@ void rx_main_state_machine(void)
 			rx.state = FSM_WAIT_CLK_STABLE;
 			break;
 		}
-		if (!is_tmds_valid()) {
-			rx.state = FSM_SIG_UNSTABLE;
-			break;
-		}
+		rx_aud_pll_ctl(true);
 		dwc_rst_wait_cnt++;
 		if (dwc_rst_wait_cnt < dwc_rst_wait_cnt_max)
 			break;
@@ -3190,6 +3198,7 @@ void rx_main_state_machine(void)
 		sig_unstable_cnt = 0;
 		sig_stable_err_cnt = 0;
 		clk_chg_cnt = 0;
+		rx.aud_pll_clk_enable = false;
 		rx_pkt_initial();
 		rx.state = FSM_SIG_STABLE;
 		break;
@@ -3252,7 +3261,6 @@ void rx_main_state_machine(void)
 				hdmirx_config_video();
 				rx_get_audinfo(&rx.aud_info);
 				hdmirx_config_audio();
-				rx_aud_pll_ctl(1);
 				rx_afifo_store_all_subpkt(false);
 				hdmirx_audio_fifo_rst();
 				rx.hdcp.hdcp_pre_ver = rx.hdcp.hdcp_version;
@@ -3317,7 +3325,7 @@ void rx_main_state_machine(void)
 			/* need to clr to none, for dishNXT box */
 			rx.hdcp.hdcp_version = HDCP_VER_NONE;
 			//rx_sw_reset(2);
-			hdmirx_top_irq_en(false);
+			hdmirx_top_irq_en(false, IRQ_ALL_EN);
 			hdmirx_output_en(false);
 			hdmirx_hbr2spdif(0);
 			rx.state = FSM_WAIT_CLK_STABLE;
@@ -3348,7 +3356,7 @@ void rx_main_state_machine(void)
 				/* need to clr to none, for dishNXT box */
 				rx.hdcp.hdcp_version = HDCP_VER_NONE;
 				//rx_sw_reset(2);
-				hdmirx_top_irq_en(false);
+				hdmirx_top_irq_en(false, IRQ_ALL_EN);
 				hdmirx_output_en(false);
 				hdmirx_hbr2spdif(0);
 				rx.state = FSM_WAIT_CLK_STABLE;
@@ -3361,6 +3369,23 @@ void rx_main_state_machine(void)
 				rx.hdcp.stream_type = 0;
 				esd_phy_rst_cnt = 0;
 				rx_esm_reset(0);
+				break;
+			}
+		} else if (!rx_is_color_space_stable()) {
+			//Color space changes, no need to do EQ training
+			skip_frame(skip_frame_cnt);
+			if (++sig_unready_cnt >= sig_unready_max) {
+				/*sig_lost_lock_cnt = 0;*/
+				rx.unready_timestamp = rx.timestamp;
+				rx.err_code = ERR_TIMECHANGE;
+				rx_i2c_init();
+				rx_pr("colorspace changes from %d to %d\n",
+					  rx.pre.colorspace, rx.cur.colorspace);
+				rx.var.de_stable = false;
+				rx.hdcp.hdcp_pre_ver = rx.hdcp.hdcp_version;
+				/* need to clr to none, for dishNXT box */
+				hdmirx_output_en(false);
+				rx.state = FSM_SIG_WAIT_STABLE;
 				break;
 			}
 		} else {
@@ -3385,9 +3410,22 @@ void rx_main_state_machine(void)
 		pre_auds_ch_alloc = rx.aud_info.auds_ch_alloc;
 		pre_auds_hbr = rx.aud_info.aud_hbr_rcv;
 		rx_get_audinfo(&rx.aud_info);
-
-		if (check_real_sr_change())
+		if (rx.pre_state == FSM_SIG_STABLE) {
+			rx_pr("stable-ready\n");
+			rx_aud_fifo_en(true);
+		}
+		if (check_real_sr_change()) {
 			rx_audio_pll_sw_update();
+		} else if (rx.aud_pll_on && !rx.aud_pll_clk_enable) {
+			rx.aud_sr_stable_cnt++;
+			if (rx.aud_sr_stable_cnt >= aud_sr_stb_max) {
+				rx.aud_sr_stable_cnt = 0;
+				rx_pll_clk_enable();
+				rx.aud_pll_clk_enable = true;
+			} else {
+				break;
+			}
+		}
 		if (pre_auds_ch_alloc != rx.aud_info.auds_ch_alloc ||
 		    (pre_auds_hbr != rx.aud_info.aud_hbr_rcv &&
 			hbr_force_8ch)) {
@@ -4080,4 +4118,3 @@ void hdmirx_timer_handler(struct timer_list *t)
 	devp->timer.expires = jiffies + TIMER_STATE_CHECK;
 	add_timer(&devp->timer);
 }
-

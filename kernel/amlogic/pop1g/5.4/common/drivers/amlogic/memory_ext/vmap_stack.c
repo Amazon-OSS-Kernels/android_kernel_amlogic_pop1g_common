@@ -233,6 +233,7 @@ static struct page *get_vmap_cached_page(int *remain)
 	spin_lock_irqsave(&avmap->page_lock, flags);
 	if (unlikely(!avmap->cached_pages)) {
 		spin_unlock_irqrestore(&avmap->page_lock, flags);
+		pr_info("%s, no cached page.\n", __func__);
 		return NULL;
 	}
 	page = list_first_entry(&avmap->list, struct page, lru);
@@ -755,7 +756,7 @@ void *aml_stack_alloc(int node, struct task_struct *tsk)
 		 * if vmap address space is full, we still need to try
 		 * to get stack from kmalloc
 		 */
-		addr = __get_free_pages(THREAD_SIZE_ORDER, GFP_KERNEL);
+		addr = __get_free_pages(GFP_KERNEL, THREAD_SIZE_ORDER);
 		E("BITMAP FULL, kmalloc task stack:%lx\n", addr);
 		return (void *)addr;
 	}

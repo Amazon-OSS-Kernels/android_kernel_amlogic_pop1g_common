@@ -130,5 +130,4 @@ config ARM_SPE_PMU
 	  the CPU pipeline and reports this via the perf AUX interface.
 
 source "drivers/perf/amlogic/Kconfig"
-
 endmenu

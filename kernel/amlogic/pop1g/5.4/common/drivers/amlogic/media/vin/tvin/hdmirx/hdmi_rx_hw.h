@@ -3185,6 +3185,7 @@ extern int kill_esm_fail;
 extern u32 afifo_overflow_cnt;
 extern u32 afifo_underflow_cnt;
 
+void hdmirx_set_vp_mapping(enum colorspace_e cs);
 void rx_get_best_eq_setting(void);
 void wr_reg_hhi(unsigned int offset, unsigned int val);
 void wr_reg_hhi_bits(unsigned int offset, unsigned int mask,
@@ -3312,7 +3313,7 @@ void rx_get_audio_N_CTS(u32 *N, u32 *CTS);
 void rx_run_eq(void);
 bool rx_eq_done(void);
 bool is_tmds_valid(void);
-void hdmirx_top_irq_en(bool flag);
+void hdmirx_top_irq_en(bool en, int lvl);
 void rx_phy_rt_cal(void);
 bool is_ft_trim_done(void);
 void aml_phy_get_trim_val(void);
@@ -3406,7 +3407,7 @@ void rx_clkmsr_handler(struct work_struct *work);
 void rx_i2c_err_monitor(void);
 void rx_i2c_init(void);
 bool is_ddc_filter_en(void);
-void rx_aud_fifo_rst(void);
+void rx_aud_fifo_en(bool en);
 void rx_esm_reset(int level);
 void hdmirx_hdcp22_reauth(void);
 void rx_earc_hpd_handler(struct work_struct *work);

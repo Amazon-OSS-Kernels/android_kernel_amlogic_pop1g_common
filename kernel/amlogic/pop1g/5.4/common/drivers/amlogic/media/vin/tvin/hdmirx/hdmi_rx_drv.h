@@ -69,6 +69,15 @@
 #else
 #define EDID_DETECT_PORT  7
 #endif
+/*
+ * DE and EMP irqs should not be enabled before signal stable,
+ * to avoid too much unused irqs
+ */
+#define IRQ_PWR_EN_ONLY	1
+/*
+ * enable DE and EMP irqs after signal stable
+ */
+#define IRQ_ALL_EN	2
 
 enum chip_id_e {
 	CHIP_ID_GXTVBB,
@@ -696,6 +705,8 @@ struct rx_s {
 	struct rx_var_param var;
 	struct rx_aml_phy aml_phy;
 	u8 last_hdcp22_state;
+	bool aud_pll_on;
+	bool aud_pll_clk_enable;
 };
 
 struct _hdcp_ksv {

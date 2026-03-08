@@ -324,10 +324,7 @@
 		status = "okay";
 		device_name = "aml_pm";
 		reg = <0x0 0xfe010288 0x0 0x4>, /*SYSCTRL_STATUS_REG2*/
-			<0x0 0xfe0102dc 0x0 0x4>, /*SYSCTRL_STICKY_REG7*/
-			<0x0 0xfe034634 0x0 0x4>, /* dmc0_asr */
-			<0x0 0xfe036634 0x0 0x4>; /* dmc1_asr */
-		dmc_asr_value = <0xfffe00>;
+			<0x0 0xfe0102dc 0x0 0x4>; /*SYSCTRL_STICKY_REG7*/
 	};
 
 	aml_reboot {
@@ -1635,7 +1632,8 @@
 					internal_ephy: ethernet_phy@8 {
 						compatible = "ethernet-phy-id0180.3301",
 							     "ethernet-phy-ieee802.3-c22";
-						interrupts = <GIC_SPI 340 IRQ_TYPE_LEVEL_HIGH>;
+						/* PHY must be in polling mode to support EDPD */
+						//interrupts = <GIC_SPI 340 IRQ_TYPE_LEVEL_HIGH>;
 						reg = <8>;
 						max-speed = <100>;
 					};
@@ -2429,24 +2427,6 @@
 		interrupt-names = "ddr_bandwidth";
 	};
 
-	ddr_pmu0 {
-		compatible = "amlogic,ddr-pmu";
-		status = "okay";
-		reg = <0 0xfe036000 0 0x400
-		       0 0xfe0a0000 0 0x100>;
-		interrupts = <0 332 IRQ_TYPE_EDGE_RISING>;
-		interrupt-names = "ddr_pmu0";
-	};
-
-	ddr_pmu1 {
-		compatible = "amlogic,ddr-pmu";
-		status = "okay";
-		reg = <0 0xfe034000 0 0x400
-		       0 0xfe0a0000 0 0x100>;
-		interrupts = <0 336 IRQ_TYPE_EDGE_RISING>;
-		interrupt-names = "ddr_pmu1";
-	};
-
 	dmc_monitor {
 		compatible = "amlogic,dmc_monitor-t7";
 		status = "okay";
@@ -2455,6 +2435,20 @@
 		reg_base = <0xfe036000>;
 		interrupts = <0 333 IRQ_TYPE_EDGE_RISING
 			      0 337 IRQ_TYPE_EDGE_RISING>;
+	};
+
+	pmu@fe036000 {
+		compatible = "amlogic,t7-ddr-pmu";
+		reg = <0 0xfe036000 0 0x400>,
+		      <0 0xfe0a0000 0 0x100>;
+		interrupts = <0 332 IRQ_TYPE_EDGE_RISING>;
+	};
+
+	pmu@fe034000 {
+		compatible = "amlogic,t7-ddr-pmu";
+		reg = <0 0xfe034000 0 0x400>,
+		      <0 0xfe0a0000 0 0x100>;
+		interrupts = <0 336 IRQ_TYPE_EDGE_RISING>;
 	};
 
 	amhdmitx: amhdmitx{

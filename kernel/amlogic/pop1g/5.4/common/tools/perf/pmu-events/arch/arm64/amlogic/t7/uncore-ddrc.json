@@ -1,0 +1,79 @@
+[
+   {
+           "BriefDescription": "ddr all request cycles event",
+           "EventCode": "0x00",
+           "EventName": "aml_t7_ddr.all_req_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr all channels read&write cycles event",
+           "EventCode": "0x01",
+           "EventName": "aml_t7_ddr.chan_all_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 1 read&write cycles event",
+           "EventCode": "0x02",
+           "EventName": "aml_t7_ddr.chan_1_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 2 read&write cycles event",
+           "EventCode": "0x03",
+           "EventName": "aml_t7_ddr.chan_2_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 3 read&write cycles event",
+           "EventCode": "0x04",
+           "EventName": "aml_t7_ddr.chan_3_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 4 read&write cycles event",
+           "EventCode": "0x05",
+           "EventName": "aml_t7_ddr.chan_4_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 5 read&write cycles event",
+           "EventCode": "0x06",
+           "EventName": "aml_t7_ddr.chan_5_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 6 read&write cycles event",
+           "EventCode": "0x07",
+           "EventName": "aml_t7_ddr.chan_6_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 7 read&write cycles event",
+           "EventCode": "0x08",
+           "EventName": "aml_t7_ddr.chan_7_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 8 read&write cycles event",
+           "EventCode": "0x09",
+           "EventName": "aml_t7_ddr.chan_8_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr all channels idle cycles event",
+           "EventCode": "0x0a",
+           "EventName": "aml_t7_ddr.all_channel_idle_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "t7_ddr_pmu"
+   }
+]

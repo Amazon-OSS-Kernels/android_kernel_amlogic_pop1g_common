@@ -172,13 +172,6 @@ struct mmc_request {
 #endif
 };
 
-struct vendor_command_data {
-	u8 sub_number;
-	u8 dummy_data[3];
-	u8 block_cnt[4];
-	u8 reserved[504];
-};
-
 struct mmc_card;
 
 void mmc_wait_for_req(struct mmc_host *host, struct mmc_request *mrq);

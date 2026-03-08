@@ -81,9 +81,6 @@ void unregister_early_suspend(struct early_suspend *handler)
 }
 EXPORT_SYMBOL(unregister_early_suspend);
 
-static void __iomem *dmc_asr_reg[2];
-static int dmc_asr_value;
-
 static inline void early_suspend(void)
 {
 	struct early_suspend *pos;
@@ -102,12 +99,6 @@ static inline void early_suspend(void)
 			pos->suspend(pos);
 		}
 
-	if (dmc_asr_reg[0] && dmc_asr_value)
-		writel_relaxed(dmc_asr_value, dmc_asr_reg[0]);
-
-	if (dmc_asr_reg[1] && dmc_asr_value)
-		writel_relaxed(dmc_asr_value, dmc_asr_reg[1]);
-
 	pr_info("%s: done\n", __func__);
 
 end_early_suspend:
@@ -119,11 +110,6 @@ static inline void late_resume(void)
 	struct early_suspend *pos;
 
 	mutex_lock(&early_suspend_lock);
-
-	if (dmc_asr_reg[0])
-		writel(0, dmc_asr_reg[0]);
-	if (dmc_asr_reg[1])
-		writel(0, dmc_asr_reg[1]);
 
 	if (already_early_suspend)
 		already_early_suspend = 0;
@@ -516,13 +502,6 @@ static int meson_pm_probe(struct platform_device *pdev)
 	if (!exit_reg)
 		return -ENOMEM;
 
-	dmc_asr_reg[0] = of_iomap(pdev->dev.of_node, 2);
-	dmc_asr_reg[1] = of_iomap(pdev->dev.of_node, 3);
-	if (of_property_read_u32(pdev->dev.of_node,
-		"dmc_asr_value", &dmc_asr_value)) {
-		dmc_asr_value = 0;
-	}
-
 	err = class_register(&meson_pm_class);
 	if (unlikely(err))
 		return err;
@@ -591,10 +570,6 @@ static const struct of_device_id amlogic_pm_dt_match[] = {
 
 static void meson_pm_shutdown(struct platform_device *pdev)
 {
-	if (dmc_asr_reg[0])
-		writel(0, dmc_asr_reg[0]);
-	if (dmc_asr_reg[1])
-		writel(0, dmc_asr_reg[1]);
 	if ((exit_reg) && (is_clr_exit_reg))
 		writel_relaxed(0, exit_reg);
 }

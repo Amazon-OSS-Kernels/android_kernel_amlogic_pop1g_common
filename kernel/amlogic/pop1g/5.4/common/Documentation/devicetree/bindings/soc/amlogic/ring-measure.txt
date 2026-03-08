@@ -1,0 +1,16 @@
+Amlogic Internal Ring Measurer
+===============================
+
+The Amlogic SoCs contains an IP to measure the internal ring information.
+The precision is multiple of MHz, useful to debug the clock states.
+
+Required properties:
+- compatible: Shall contain one of the following :
+			"amlogic,meson-t7-ring-msr" for T7 SoCs
+- reg: base address and size of the Ring Measurer register space.
+
+Example:
+	meson_ring_msr {
+		compatible = "amlogic,meson-t7-ring-msr";
+		status = "okay";
+	};

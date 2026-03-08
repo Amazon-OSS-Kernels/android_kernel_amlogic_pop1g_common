@@ -1,0 +1,1034 @@
+[
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by cpu",
+	    "MetricName": "aml_tm2_ddr0.channel1_cpu",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=0@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by mali",
+	    "MetricName": "aml_tm2_ddr0.channel1_mali",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=1@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by pcie",
+	    "MetricName": "aml_tm2_ddr0.channel1_pcie",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=2@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by hdcp",
+	    "MetricName": "aml_tm2_ddr0.channel1_hdcp",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=3@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by hevc front",
+	    "MetricName": "aml_tm2_ddr0.channel1_hevc_f",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=4@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by test",
+	    "MetricName": "aml_tm2_ddr0.channel1_test",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=5@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by usb3.0",
+	    "MetricName": "aml_tm2_ddr0.channel1_usb3_0",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=6@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by device",
+	    "MetricName": "aml_tm2_ddr0.channel1_device",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=7@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by hevc back",
+	    "MetricName": "aml_tm2_ddr0.channel1_hevc_b",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=8@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by h265enc",
+	    "MetricName": "aml_tm2_ddr0.channel1_h265enc",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=9@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by vpu read1",
+	    "MetricName": "aml_tm2_ddr0.channel1_vpu_read1",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=16@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by vpu read2",
+	    "MetricName": "aml_tm2_ddr0.channel1_vpu_read2",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=17@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by vpu read3",
+	    "MetricName": "aml_tm2_ddr0.channel1_vpu_read3",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=18@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by vpu write1",
+	    "MetricName": "aml_tm2_ddr0.channel1_vpu_write1",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=19@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by vpu write2",
+	    "MetricName": "aml_tm2_ddr0.channel1_vpu_write2",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=20@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by vdec",
+	    "MetricName": "aml_tm2_ddr0.channel1_vdec",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=21@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by hcodec",
+	    "MetricName": "aml_tm2_ddr0.channel1_hcodec",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=22@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by ge2d",
+	    "MetricName": "aml_tm2_ddr0.channel1_ge2d",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=23@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by spicc1",
+	    "MetricName": "aml_tm2_ddr0.channel1_spicc1",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=32@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by usb0",
+	    "MetricName": "aml_tm2_ddr0.channel1_usb0",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=33@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by dma",
+	    "MetricName": "aml_tm2_ddr0.channel1_dma",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=34@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by arb0",
+	    "MetricName": "aml_tm2_ddr0.channel1_arb0",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=35@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by sd_emmc_b",
+	    "MetricName": "aml_tm2_ddr0.channel1_sd_emmc_b",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=36@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by usb1",
+	    "MetricName": "aml_tm2_ddr0.channel1_usb1",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=37@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by audio",
+	    "MetricName": "aml_tm2_ddr0.channel1_audio",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=38@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by aififo",
+	    "MetricName": "aml_tm2_ddr0.channel1_aififo",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=39@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by parser",
+	    "MetricName": "aml_tm2_ddr0.channel1_parser",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=41@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by ao cpu",
+	    "MetricName": "aml_tm2_ddr0.channel1_aocpu",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=42@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by sd_emmc_c",
+	    "MetricName": "aml_tm2_ddr0.channel1_sd_emmc_c",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=43@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by spicc2",
+	    "MetricName": "aml_tm2_ddr0.channel1_spicc2",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=44@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by ethernet",
+	    "MetricName": "aml_tm2_ddr0.channel1_eth",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=45@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 1 read write to ddr by sana",
+	    "MetricName": "aml_tm2_ddr0.channel1_sana",
+	    "MetricExpr": "aml_ddrc0@chan_1_read_write_cycles\\,axi_id\\=46@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by cpu",
+	    "MetricName": "aml_tm2_ddr0.channel2_cpu",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=0@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by mali",
+	    "MetricName": "aml_tm2_ddr0.channel2_mali",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=1@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by pcie",
+	    "MetricName": "aml_tm2_ddr0.channel2_pcie",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=2@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by hdcp",
+	    "MetricName": "aml_tm2_ddr0.channel2_hdcp",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=3@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by hevc front",
+	    "MetricName": "aml_tm2_ddr0.channel2_hevc_f",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=4@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by test",
+	    "MetricName": "aml_tm2_ddr0.channel2_test",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=5@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by usb3.0",
+	    "MetricName": "aml_tm2_ddr0.channel2_usb3_0",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=6@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by device",
+	    "MetricName": "aml_tm2_ddr0.channel2_device",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=7@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by hevc back",
+	    "MetricName": "aml_tm2_ddr0.channel2_hevc_b",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=8@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by h265enc",
+	    "MetricName": "aml_tm2_ddr0.channel2_h265enc",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=9@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by vpu read1",
+	    "MetricName": "aml_tm2_ddr0.channel2_vpu_read1",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=16@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by vpu read2",
+	    "MetricName": "aml_tm2_ddr0.channel2_vpu_read2",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=17@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by vpu read3",
+	    "MetricName": "aml_tm2_ddr0.channel2_vpu_read3",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=18@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by vpu write1",
+	    "MetricName": "aml_tm2_ddr0.channel2_vpu_write1",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=19@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by vpu write2",
+	    "MetricName": "aml_tm2_ddr0.channel2_vpu_write2",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=20@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by vdec",
+	    "MetricName": "aml_tm2_ddr0.channel2_vdec",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=21@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by hcodec",
+	    "MetricName": "aml_tm2_ddr0.channel2_hcodec",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=22@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by ge2d",
+	    "MetricName": "aml_tm2_ddr0.channel2_ge2d",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=23@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by spicc1",
+	    "MetricName": "aml_tm2_ddr0.channel2_spicc1",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=32@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by usb0",
+	    "MetricName": "aml_tm2_ddr0.channel2_usb0",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=33@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by dma",
+	    "MetricName": "aml_tm2_ddr0.channel2_dma",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=34@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by arb0",
+	    "MetricName": "aml_tm2_ddr0.channel2_arb0",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=35@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by sd_emmc_b",
+	    "MetricName": "aml_tm2_ddr0.channel2_sd_emmc_b",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=36@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by usb1",
+	    "MetricName": "aml_tm2_ddr0.channel2_usb1",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=37@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by audio",
+	    "MetricName": "aml_tm2_ddr0.channel2_audio",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=38@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by aififo",
+	    "MetricName": "aml_tm2_ddr0.channel2_aififo",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=39@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by parser",
+	    "MetricName": "aml_tm2_ddr0.channel2_parser",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=41@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by ao cpu",
+	    "MetricName": "aml_tm2_ddr0.channel2_aocpu",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=42@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by sd_emmc_c",
+	    "MetricName": "aml_tm2_ddr0.channel2_sd_emmc_c",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=43@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by spicc2",
+	    "MetricName": "aml_tm2_ddr0.channel2_spicc2",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=44@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by ethernet",
+	    "MetricName": "aml_tm2_ddr0.channel2_eth",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=45@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 2 read write to ddr by sana",
+	    "MetricName": "aml_tm2_ddr0.channel2_sana",
+	    "MetricExpr": "aml_ddrc0@chan_2_read_write_cycles\\,axi_id\\=46@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by cpu",
+	    "MetricName": "aml_tm2_ddr0.channel3_cpu",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=0@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by mali",
+	    "MetricName": "aml_tm2_ddr0.channel3_mali",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=1@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by pcie",
+	    "MetricName": "aml_tm2_ddr0.channel3_pcie",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=2@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by hdcp",
+	    "MetricName": "aml_tm2_ddr0.channel3_hdcp",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=3@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by hevc front",
+	    "MetricName": "aml_tm2_ddr0.channel3_hevc_f",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=4@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by test",
+	    "MetricName": "aml_tm2_ddr0.channel3_test",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=5@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by usb3.0",
+	    "MetricName": "aml_tm2_ddr0.channel3_usb3_0",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=6@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by device",
+	    "MetricName": "aml_tm2_ddr0.channel3_device",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=7@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by hevc back",
+	    "MetricName": "aml_tm2_ddr0.channel3_hevc_b",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=8@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by h265enc",
+	    "MetricName": "aml_tm2_ddr0.channel3_h265enc",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=9@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by vpu read1",
+	    "MetricName": "aml_tm2_ddr0.channel3_vpu_read1",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=16@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by vpu read2",
+	    "MetricName": "aml_tm2_ddr0.channel3_vpu_read2",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=17@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by vpu read3",
+	    "MetricName": "aml_tm2_ddr0.channel3_vpu_read3",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=18@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by vpu write1",
+	    "MetricName": "aml_tm2_ddr0.channel3_vpu_write1",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=19@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by vpu write2",
+	    "MetricName": "aml_tm2_ddr0.channel3_vpu_write2",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=20@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by vdec",
+	    "MetricName": "aml_tm2_ddr0.channel3_vdec",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=21@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by hcodec",
+	    "MetricName": "aml_tm2_ddr0.channel3_hcodec",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=22@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by ge2d",
+	    "MetricName": "aml_tm2_ddr0.channel3_ge2d",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=23@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by spicc1",
+	    "MetricName": "aml_tm2_ddr0.channel3_spicc1",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=32@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by usb0",
+	    "MetricName": "aml_tm2_ddr0.channel3_usb0",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=33@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by dma",
+	    "MetricName": "aml_tm2_ddr0.channel3_dma",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=34@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by arb0",
+	    "MetricName": "aml_tm2_ddr0.channel3_arb0",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=35@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by sd_emmc_b",
+	    "MetricName": "aml_tm2_ddr0.channel3_sd_emmc_b",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=36@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by usb1",
+	    "MetricName": "aml_tm2_ddr0.channel3_usb1",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=37@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by audio",
+	    "MetricName": "aml_tm2_ddr0.channel3_audio",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=38@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by aififo",
+	    "MetricName": "aml_tm2_ddr0.channel3_aififo",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=39@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by parser",
+	    "MetricName": "aml_tm2_ddr0.channel3_parser",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=41@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by ao cpu",
+	    "MetricName": "aml_tm2_ddr0.channel3_aocpu",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=42@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by sd_emmc_c",
+	    "MetricName": "aml_tm2_ddr0.channel3_sd_emmc_c",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=43@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by spicc2",
+	    "MetricName": "aml_tm2_ddr0.channel3_spicc2",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=44@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by ethernet",
+	    "MetricName": "aml_tm2_ddr0.channel3_eth",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=45@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 3 read write to ddr by sana",
+	    "MetricName": "aml_tm2_ddr0.channel3_sana",
+	    "MetricExpr": "aml_ddrc0@chan_3_read_write_cycles\\,axi_id\\=46@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by cpu",
+	    "MetricName": "aml_tm2_ddr0.channel4_cpu",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=0@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by mali",
+	    "MetricName": "aml_tm2_ddr0.channel4_mali",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=1@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+	    "Compat": "tm2_ddr_pmu"
+
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by pcie",
+	    "MetricName": "aml_tm2_ddr0.channel4_pcie",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=2@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by hdcp",
+	    "MetricName": "aml_tm2_ddr0.channel4_hdcp",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=3@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by hevc front",
+	    "MetricName": "aml_tm2_ddr0.channel4_hevc_f",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=4@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by test",
+	    "MetricName": "aml_tm2_ddr0.channel4_test",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=5@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by usb3.0",
+	    "MetricName": "aml_tm2_ddr0.channel4_usb3_0",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=6@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by device",
+	    "MetricName": "aml_tm2_ddr0.channel4_device",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=7@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by hevc back",
+	    "MetricName": "aml_tm2_ddr0.channel4_hevc_b",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=8@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by h265enc",
+	    "MetricName": "aml_tm2_ddr0.channel4_h265enc",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=9@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by vpu read1",
+	    "MetricName": "aml_tm2_ddr0.channel4_vpu_read1",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=16@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by vpu read2",
+	    "MetricName": "aml_tm2_ddr0.channel4_vpu_read2",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=17@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by vpu read3",
+	    "MetricName": "aml_tm2_ddr0.channel4_vpu_read3",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=18@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by vpu write1",
+	    "MetricName": "aml_tm2_ddr0.channel4_vpu_write1",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=19@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by vpu write2",
+	    "MetricName": "aml_tm2_ddr0.channel4_vpu_write2",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=20@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by vdec",
+	    "MetricName": "aml_tm2_ddr0.channel4_vdec",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=21@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by hcodec",
+	    "MetricName": "aml_tm2_ddr0.channel4_hcodec",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=22@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by ge2d",
+	    "MetricName": "aml_tm2_ddr0.channel4_ge2d",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=23@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by spicc1",
+	    "MetricName": "aml_tm2_ddr0.channel4_spicc1",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=32@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by usb0",
+	    "MetricName": "aml_tm2_ddr0.channel4_usb0",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=33@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by dma",
+	    "MetricName": "aml_tm2_ddr0.channel4_dma",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=34@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by arb0",
+	    "MetricName": "aml_tm2_ddr0.channel4_arb0",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=35@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by sd_emmc_b",
+	    "MetricName": "aml_tm2_ddr0.channel4_sd_emmc_b",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=36@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by usb1",
+	    "MetricName": "aml_tm2_ddr0.channel4_usb1",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=37@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by audio",
+	    "MetricName": "aml_tm2_ddr0.channel4_audio",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=38@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by aififo",
+	    "MetricName": "aml_tm2_ddr0.channel4_aififo",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=39@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by parser",
+	    "MetricName": "aml_tm2_ddr0.channel4_parser",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=41@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by ao cpu",
+	    "MetricName": "aml_tm2_ddr0.channel4_aocpu",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=42@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by sd_emmc_c",
+	    "MetricName": "aml_tm2_ddr0.channel4_sd_emmc_c",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=43@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by spicc2",
+	    "MetricName": "aml_tm2_ddr0.channel4_spicc2",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=44@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by ethernet",
+	    "MetricName": "aml_tm2_ddr0.channel4_eth",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=45@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   },
+   {
+	    "BriefDescription": "cycles of channel 4 read write to ddr by sana",
+	    "MetricName": "aml_tm2_ddr0.channel4_sana",
+	    "MetricExpr": "aml_ddrc0@chan_4_read_write_cycles\\,axi_id\\=46@",
+	    "ScaleUnit": "1.562500e-02KB",
+	    "Unit": "aml_ddrc",
+            "Compat": "tm2_ddr_pmu"
+   }
+]

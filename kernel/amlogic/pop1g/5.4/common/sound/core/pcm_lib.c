@@ -30,7 +30,7 @@
 #define trace_applptr(substream, prev, curr)
 #endif
 
-#ifdef CONFIG_AMAZON_METRICS_LOG
+#ifdef CONFIG_AMAZON_MINERVA_METRICS_LOG
 #include <linux/metricslog.h>
 #define AUDIO_METRICS_STR_LEN 128
 #define AUDIO_METRICS_PROGRAM "Audio"
@@ -2070,7 +2070,7 @@ static int pcm_sanity_check(struct snd_pcm_substream *substream)
 static int pcm_accessible_state(struct snd_pcm_substream *substream)
 {
 	struct snd_pcm_runtime *runtime = substream->runtime;
-#ifdef CONFIG_AMAZON_METRICS_LOG
+#ifdef CONFIG_AMAZON_MINERVA_METRICS_LOG
 	char buf[AUDIO_METRICS_STR_LEN];
 #endif
 
@@ -2081,7 +2081,7 @@ static int pcm_accessible_state(struct snd_pcm_substream *substream)
 		return 0;
 	case SNDRV_PCM_STATE_XRUN:
 		pr_warn("Gazelle ------ %s data xrun!\n",(substream->stream == SNDRV_PCM_STREAM_PLAYBACK) ? "write" : "read");
-#ifdef CONFIG_AMAZON_METRICS_LOG
+#ifdef CONFIG_AMAZON_MINERVA_METRICS_LOG
 		/* Log in metrics */
 		if (substream->stream == SNDRV_PCM_STREAM_PLAYBACK)
 			snprintf(buf, AUDIO_METRICS_STR_LEN, "%s:write:xrun=%d,CT;1", AUDIO_METRICS_PROGRAM, 1);

@@ -731,7 +731,7 @@
 				vs_name = "thermistor4";
 				offset = <(-3240)>;
 				alpha = <313>;
-				weight = <855>;
+				weight = <885>;
 			};
 		};
 	};

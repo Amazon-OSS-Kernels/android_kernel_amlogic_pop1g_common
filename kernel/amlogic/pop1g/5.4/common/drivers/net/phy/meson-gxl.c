@@ -13,6 +13,7 @@
 #include <linux/phy.h>
 #include <linux/netdevice.h>
 #include <linux/bitfield.h>
+#include <linux/smscphy.h>
 #ifdef CONFIG_AMLOGIC_ETH_PRIVE
 #include "../../amlogic/ethernet/phy/phy_debug.h"
 #define MAILBOX_SUPPORT	0x0
@@ -57,6 +58,10 @@ struct meson_gxl_hw_stat {
 
 static struct meson_gxl_hw_stat meson_gxl_hw_stats[] = {
 	{ "phy_symbol_errors", 26, 16},
+};
+
+struct meson_phy_priv {
+	unsigned int edpd_enable:1;
 };
 
 static int meson_gxl_open_banks(struct phy_device *phydev)
@@ -271,6 +276,71 @@ read_status_continue:
 	return genphy_read_status(phydev);
 }
 
+/* The Amlogic PHY suffers from an inability to transmit FLPs when in Energy
+ * Detect Power-Down mode. This leads to unstable detection of plugging in
+ * Ethernet cable. This workaround disables Energy Detect Power-Down mode and
+ * waits for a response on link pulses to detect presence of plugged Ethernet
+ * cable. The Energy Detect Power-Down mode is enabled again in the end of
+ * procedure to save approximately 130 mW of power when cable is unplugged.
+ * The workaround is only applicable to poll mode. Energy Detect Power-Down may
+ * not be used in interrupt mode lest link change detection becomes unreliable.
+ */
+static int meson_g12a_read_status(struct phy_device *phydev)
+{
+	struct meson_phy_priv *priv = phydev->priv;
+	int ret;
+
+	ret = genphy_read_status(phydev);
+	if (ret < 0)
+		return ret;
+
+	if (!phydev->link && priv->edpd_enable) {
+		int i, ctrl_stat;
+
+		/* Disable autonegotiation */
+		ctrl_stat = phy_clear_bits(phydev, MII_BMCR, BMCR_ANENABLE);
+		if (ctrl_stat < 0)
+			return ctrl_stat;
+
+		/* Disable EDPD to wake up PHY */
+		ret = phy_clear_bits(phydev, MII_LAN83C185_CTRL_STATUS,
+				    MII_LAN83C185_EDPWRDOWN);
+		if (ret < 0)
+			return ret;
+
+		/* Wait up to 60 ms to detect energy and the timeout is not
+		 * an actual error.  60 ms is long enough to send at least
+		 * 3 link test pulses as they are transmitted with a 16 ms
+		 * interval.
+		 */
+		for (i = 0; i < 3; i++) {
+			msleep(20);
+			ret = phy_read(phydev, MII_LAN83C185_CTRL_STATUS);
+			if (ret < 0)
+				return ret;
+
+			if (ret & MII_LAN83C185_ENERGYON) {
+				/* Re-enable and restart autonegotiate */
+				ret = phy_set_bits(phydev, MII_BMCR,
+						  BMCR_ANENABLE | BMCR_ANRESTART);
+				if (ret < 0)
+					return ret;
+				/* Give time for autonegotiation startup before re-enabling EDPD */
+				msleep(500);
+				break;
+			}
+		}
+
+		/* Re-enable EDPD */
+		ret = phy_set_bits(phydev, MII_LAN83C185_CTRL_STATUS,
+				  MII_LAN83C185_EDPWRDOWN);
+		if (ret < 0)
+			return ret;
+	}
+
+	return 0;
+}
+
 static int meson_gxl_ack_interrupt(struct phy_device *phydev)
 {
 	int ret = phy_read(phydev, INTSRC_FLAG);
@@ -300,6 +370,43 @@ static int meson_gxl_config_intr(struct phy_device *phydev)
 		return ret;
 
 	return phy_write(phydev, INTSRC_MASK, val);
+}
+
+static int meson_g12a_get_edpd(struct phy_device *phydev, u16 *tx_interval)
+{
+	struct meson_phy_priv *priv = phydev->priv;
+
+	if (priv->edpd_enable)
+		*tx_interval = ETHTOOL_PHY_EDPD_NO_TX;
+	else
+		*tx_interval = ETHTOOL_PHY_EDPD_DISABLE;
+	return 0;
+}
+
+static int meson_g12a_set_edpd(struct phy_device *phydev, u16 tx_interval)
+{
+	struct meson_phy_priv *priv = phydev->priv;
+	int ret = -EINVAL;
+
+	if (tx_interval == ETHTOOL_PHY_EDPD_DISABLE) {
+		priv->edpd_enable = false;
+		phydev_info(phydev, "ethtool tunable setting EDPD to disabled\n");
+		ret = phy_clear_bits(phydev, MII_LAN83C185_CTRL_STATUS,
+				MII_LAN83C185_EDPWRDOWN);
+	} else if (tx_interval == ETHTOOL_PHY_EDPD_NO_TX && phydev->irq == PHY_POLL) {
+		priv->edpd_enable = true;
+		phydev_info(phydev, "ethtool tunable setting EDPD to enabled\n");
+		ret = phy_set_bits(phydev, MII_LAN83C185_CTRL_STATUS,
+				MII_LAN83C185_EDPWRDOWN);
+	} else if (tx_interval == ETHTOOL_PHY_EDPD_NO_TX && !(phydev->irq == PHY_POLL)) {
+		priv->edpd_enable = false;
+		phydev_info(phydev, "ethtool tunable cannot enable EDPD due to PHY interrupt enabled\n");
+		ret = phy_clear_bits(phydev, MII_LAN83C185_CTRL_STATUS,
+				MII_LAN83C185_EDPWRDOWN);
+		return -EOPNOTSUPP;
+	}
+
+	return ret;
 }
 
 static int meson_gxl_get_sset_count(struct phy_device *phydev)
@@ -344,6 +451,52 @@ static void meson_gxl_get_stats(struct phy_device *phydev,
 		data[i] = meson_gxl_get_stat(phydev, i);
 }
 
+static int meson_g12a_get_tunable(struct phy_device *phydev,
+				struct ethtool_tunable *tuna, void *data)
+{
+	switch (tuna->id) {
+	case ETHTOOL_PHY_EDPD:
+		return meson_g12a_get_edpd(phydev, data);
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
+static int meson_g12a_set_tunable(struct phy_device *phydev,
+				struct ethtool_tunable *tuna, const void *data)
+{
+	switch (tuna->id) {
+	case ETHTOOL_PHY_EDPD:
+		return meson_g12a_set_edpd(phydev, *(u16 *)data);
+	default:
+		return -EOPNOTSUPP;
+	}
+}
+
+static int meson_g12a_phy_probe(struct phy_device *phydev)
+{
+	struct device *dev = &phydev->mdio.dev;
+	struct meson_phy_priv *priv;
+
+	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
+	if (!priv)
+		return -ENOMEM;
+
+	phydev->priv = priv;
+
+	if (phydev->irq == PHY_POLL) {
+		priv->edpd_enable = true;
+		phydev_info(phydev, "PHY interrupts disabled, setting EDPD to enabled\n");
+		return phy_set_bits(phydev, MII_LAN83C185_CTRL_STATUS,
+				MII_LAN83C185_EDPWRDOWN);
+	} else {
+		priv->edpd_enable = false;
+		phydev_info(phydev, "PHY interrupts enabled, setting EDPD to disabled\n");
+	}
+
+	return 0;
+}
+
 static struct phy_driver meson_gxl_phy[] = {
 	{
 		PHY_ID_MATCH_EXACT(0x01814400),
@@ -361,11 +514,13 @@ static struct phy_driver meson_gxl_phy[] = {
 		PHY_ID_MATCH_EXACT(0x01803301),
 		.name		= "Meson G12A Internal PHY",
 		/* PHY_BASIC_FEATURES */
+		.probe		= meson_g12a_phy_probe,
 		.flags		= PHY_IS_INTERNAL,
 		.soft_reset     = genphy_soft_reset,
 #ifdef CONFIG_AMLOGIC_ETH_PRIVE
 		.config_init	= custom_internal_config,
 #endif
+		.read_status	= meson_g12a_read_status,
 		.ack_interrupt	= meson_gxl_ack_interrupt,
 		.config_intr	= meson_gxl_config_intr,
 		.get_sset_count = meson_gxl_get_sset_count,
@@ -373,6 +528,10 @@ static struct phy_driver meson_gxl_phy[] = {
 		.get_stats	= meson_gxl_get_stats,
 		.suspend        = genphy_suspend,
 		.resume         = genphy_resume,
+		.read_mmd	= genphy_read_mmd_unsupported,
+		.write_mmd	= genphy_write_mmd_unsupported,
+		.get_tunable	= meson_g12a_get_tunable,
+		.set_tunable	= meson_g12a_set_tunable,
 	},
 };
 

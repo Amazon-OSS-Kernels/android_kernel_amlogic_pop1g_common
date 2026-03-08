@@ -1062,6 +1062,11 @@ void hdmirx_get_latency_info(struct tvin_sig_property_s *prop)
 static u32 emp_irq_cnt;
 void hdmirx_get_emp_info(struct tvin_sig_property_s *prop)
 {
+	//emp buffer not only stores DV_EMP packet, but also other packets.
+	//only DV_EMP is needed here
+	if (rx.vs_info_details.dolby_vision_flag != DV_EMP)
+		return;
+
 	prop->emp_data.size = rx.vs_info_details.emp_pkt_cnt;
 	if (rx.vs_info_details.emp_pkt_cnt)
 		memcpy(&prop->emp_data.empbuf,
@@ -2349,11 +2354,17 @@ static void rx_phy_suspend(void)
 		/* phy powerdown */
 		rx_phy_power_on(0);
 	}
-	hdmirx_top_irq_en(false);
+	hdmirx_top_irq_en(false, IRQ_ALL_EN);
 }
 
 static void rx_phy_resume(void)
 {
+	if (rx.phy_ver >= PHY_VER_TM2)
+		rx.aml_phy.pre_int = 1;
+	pre_port = 0xff;
+	rx.boot_flag = true;
+	if (!rx_get_hdmi5v_sts())
+		return;
 	/* set below rxsense pulse only if hpd = high,
 	 * there's no SDA low issue on MTK box when hpd low
 	 */
@@ -2366,11 +2377,7 @@ static void rx_phy_resume(void)
 			rx_phy_rxsense_pulse(10, 50, 1);
 		}
 	}
-	if (rx.phy_ver >= PHY_VER_TM2)
-		rx.aml_phy.pre_int = 1;
 	hdmirx_phy_init();
-	pre_port = 0xff;
-	rx.boot_flag = true;
 	//hdmirx_top_irq_en(true);
 }
 
@@ -3370,7 +3377,7 @@ static int hdmirx_suspend(struct platform_device *pdev, pm_message_t state)
 
 	hdevp = platform_get_drvdata(pdev);
 	del_timer_sync(&hdevp->timer);
-	hdmirx_top_irq_en(false);
+	hdmirx_top_irq_en(false, IRQ_ALL_EN);
 	hdmirx_output_en(false);
 #ifdef CONFIG_AMLOGIC_LEGACY_EARLY_SUSPEND
 	/* if early suspend not called, need to pw down phy here */
@@ -3436,7 +3443,7 @@ static void hdmirx_shutdown(struct platform_device *pdev)
 	rx_phy_power_on(0);
 	if (hdcp22_on)
 		hdcp_22_off();
-	hdmirx_top_irq_en(false);
+	hdmirx_top_irq_en(false, IRQ_ALL_EN);
 	hdmirx_output_en(false);
 	rx_pr("%s- success\n", __func__);
 }

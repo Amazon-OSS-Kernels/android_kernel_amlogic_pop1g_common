@@ -1,0 +1,44 @@
+[
+   {
+           "BriefDescription": "ddr all request cycles event",
+           "EventCode": "0x00",
+           "EventName": "aml_tm2_ddr.all_req_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "g12_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr all channels read&write cycles event",
+           "EventCode": "0x01",
+           "EventName": "aml_tm2_ddr.chan_all_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "g12_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 1 read&write cycles event",
+           "EventCode": "0x02",
+           "EventName": "aml_tm2_ddr.chan_1_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "g12_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 2 read&write cycles event",
+           "EventCode": "0x03",
+           "EventName": "aml_tm2_ddr.chan_2_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "g12_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 3 read&write cycles event",
+           "EventCode": "0x04",
+           "EventName": "aml_tm2_ddr.chan_3_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "g12_ddr_pmu"
+   },
+   {
+           "BriefDescription": "ddr channel 4 read&write cycles event",
+           "EventCode": "0x05",
+           "EventName": "aml_tm2_ddr.chan_4_read_write_cycles",
+           "Unit": "aml_ddrc",
+           "Compat": "g12_ddr_pmu"
+   },
+]

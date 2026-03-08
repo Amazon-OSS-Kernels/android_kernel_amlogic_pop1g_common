@@ -854,7 +854,7 @@ static void hdmitx_start_hdcp_handler(struct work_struct *work)
 				timeout_sec = 2;
 			else
 				timeout_sec = hdev->up_hdcp_timeout_sec;
-			queue_delayed_work(hdev->hdmi_wq, &hdev->work_up_hdcp_timeout, 
+			queue_delayed_work(hdev->hdmi_wq, &hdev->work_up_hdcp_timeout,
 				timeout_sec * HZ);
 		}
 	} else {
@@ -2045,7 +2045,7 @@ static void hdmitx_set_vsif_pkt(enum eotf_type type,
 			 */
 			if (hdev->ll_user_set_mode == HDMI_LL_MODE_ENABLE &&
 			    hdev->allm_mode == 0 && hdev->ct_mode == 0) {
-				pr_info("hdmitx: Dolby LL VSIF, enable forced game mode\n");
+				pr_debug("hdmitx: Dolby LL VSIF, enable forced game mode\n");
 				hdmi_tx_enable_ll_mode(true);
 			}
 			/*first disable drm package*/
@@ -3026,7 +3026,11 @@ static ssize_t aud_cap_show(struct device *dev,
 						pos += snprintf(buf + pos, PAGE_SIZE, "%s/",
 							aud_sampling_frequency[j + 1]);
 				}
-				pos += snprintf(buf + pos - 1, PAGE_SIZE, " kHz\n");
+				pos += snprintf(buf + pos - 1, PAGE_SIZE, " kHz, ") - 1;
+				pos += snprintf(buf + pos, PAGE_SIZE, "Level 0x%x, ",
+					prxcap->RxAudioCap[i].channel_num_max);
+				pos += snprintf(buf + pos, PAGE_SIZE, "Profile 0x%x\n",
+					(prxcap->RxAudioCap[i].cc3 & 0x1));
 			}
 			continue;
 		}
@@ -3446,8 +3450,6 @@ static void hdmi_tx_enable_ll_mode(bool enable)
 {
 	struct hdmitx_dev *hdev = get_hdmitx21_device();
 
-	pr_info("%s: enable:%d, allm:%d, cnc3:%d\n",
-		__func__, enable, hdev->rxcap.allm, hdev->rxcap.cnc3);
 	if (enable) {
 		if (hdev->rxcap.allm) {
 			/* dolby vision CTS case89 requirement: if IFDB with no
