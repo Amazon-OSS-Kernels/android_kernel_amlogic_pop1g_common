@@ -1,0 +1,93 @@
+
+// libgdc
+cc_library_shared {
+    srcs: [
+        "gdc.c",
+        "IONmem.c",
+    ],
+    name: "libgdc",
+
+    shared_libs: [
+        "liblog",
+        "libion",
+    ],
+    include_dirs: [
+        "system/core/libion/include",
+        "system/core/libion",
+        "system/core/libion/kernel-headers",
+        "system/core/liblog/include",
+    ],
+    export_include_dirs: [
+        "include",
+    ],
+    cflags: ["-Werror"],
+
+    proprietary: true,
+}
+
+// gdc_test
+cc_binary {
+
+    srcs: ["gdc_test.c"],
+
+    include_dirs: [
+        "system/core/libion",
+        "system/core/libion/include",
+        "system/core/libion/kernel-headers",
+        "system/core/liblog/include",
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libion",
+        "libgdc",
+    ],
+
+    cflags: ["-g"],
+    cppflags: ["-g"],
+
+    name: "gdc_test",
+
+    proprietary: true,
+}
+
+// libdewarp.so (prebuilt)
+cc_prebuilt_library_shared {
+    name: "libdewarp",
+
+    srcs: ["dewarp/libdewarp.so"],
+
+    export_include_dirs: [
+        "dewarp",
+    ],
+
+    strip: {
+        none:true,
+    },
+
+    proprietary: true,
+}
+
+// dewarp_test
+cc_binary {
+    name: "dewarp_test",
+
+    srcs: ["dewarp/dewarp_test.c"],
+
+    include_dirs: [
+        "system/core/libion/include/",
+        "system/core/libion/kernel-headers",
+        "system/core/liblog/include",
+    ],
+    shared_libs: [
+        "liblog",
+        "libion",
+        "libgdc",
+        "libdewarp",
+    ],
+
+    cflags: ["-g"],
+    cppflags: ["-g"],
+
+    proprietary: true,
+}

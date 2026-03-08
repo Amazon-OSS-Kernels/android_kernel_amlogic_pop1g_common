@@ -1,0 +1,170 @@
+
+
+// libge2d
+cc_library_shared {
+    srcs: [
+        "ge2d_port.c",
+        "aml_ge2d.c",
+        "IONmem.c",
+    ],
+    name: "libge2d",
+
+    shared_libs: [
+        "liblog",
+        "libion",
+    ],
+    local_include_dirs: [
+        "include",
+        "kernel-headers",
+    ],
+    include_dirs: [
+        "system/core/libion/include/",
+        "system/core/libion/kernel-headers",
+    ],
+
+    export_include_dirs: [
+        "include",
+        "kernel-headers",
+    ],
+    cflags: ["-Werror"],
+
+    // ANDROIDMK TRANSLATION ERROR: unsupported conditional
+    // ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 26 && echo OK),OK)
+
+    proprietary: true,
+    // ANDROIDMK TRANSLATION ERROR: endif from unsupported contitional
+    // endif
+
+}
+
+// ge2d_feature_test
+cc_binary {
+
+    arch: {
+        arm: {
+            instruction_set: "arm",
+        },
+    },
+    srcs: [
+        "aml_ge2d.c",
+        "IONmem.c",
+        "ge2d_feature_test.c",
+    ],
+
+    include_dirs: [
+        "system/core/libion/include/",
+        "system/core/libion/kernel-headers",
+    ],
+    local_include_dirs: [
+        "include",
+        "kernel-headers",
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libge2d",
+        "libion",
+    ],
+
+    cflags: ["-g"],
+    cppflags: ["-g"],
+
+    name: "ge2d_feature_test",
+    tags: ["eng"],
+
+    // ANDROIDMK TRANSLATION ERROR: unsupported conditional
+    // ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 26 && echo OK),OK)
+
+    proprietary: true,
+    // ANDROIDMK TRANSLATION ERROR: endif from unsupported contitional
+    // endif
+
+}
+
+// ge2d_load_test
+cc_binary {
+
+    arch: {
+        arm: {
+            instruction_set: "arm",
+        },
+    },
+    srcs: [
+        "aml_ge2d.c",
+        "IONmem.c",
+        "ge2d_load_test.c",
+    ],
+
+    include_dirs: [
+        "system/core/libion/include/",
+        "system/core/libion/kernel-headers",
+    ],
+    local_include_dirs: [
+        "include",
+        "kernel-headers",
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libge2d",
+        "libion",
+    ],
+
+    cflags: ["-g"],
+    cppflags: ["-g"],
+
+    name: "ge2d_load_test",
+    tags: ["eng"],
+
+    // ANDROIDMK TRANSLATION ERROR: unsupported conditional
+    // ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 26 && echo OK),OK)
+
+    proprietary: true,
+    // ANDROIDMK TRANSLATION ERROR: endif from unsupported contitional
+    // endif
+
+}
+
+// ge2d_chip_check
+cc_binary {
+
+    arch: {
+        arm: {
+            instruction_set: "arm",
+        },
+    },
+    srcs: [
+        "aml_ge2d.c",
+        "IONmem.c",
+        "ge2d_chip_check.c",
+    ],
+
+    include_dirs: [
+        "system/core/libion/include/",
+        "system/core/libion/kernel-headers",
+    ],
+    local_include_dirs: [
+        "include",
+        "kernel-headers",
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libge2d",
+        "libion",
+    ],
+
+    cflags: ["-g"],
+    cppflags: ["-g"],
+
+    name: "ge2d_chip_check",
+    tags: ["eng"],
+
+    // ANDROIDMK TRANSLATION ERROR: unsupported conditional
+    // ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 26 && echo OK),OK)
+
+    proprietary: true,
+    // ANDROIDMK TRANSLATION ERROR: endif from unsupported contitional
+    // endif
+
+}
