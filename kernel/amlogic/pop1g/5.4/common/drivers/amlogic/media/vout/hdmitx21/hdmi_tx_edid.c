@@ -380,10 +380,10 @@ static void set_vsdb_phy_addr(struct hdmitx_dev *hdev,
 {
 	int phy_addr;
 
-	vsdb->a = (edid_offset[4] >> 4) & 0xf;
-	vsdb->b = (edid_offset[4] >> 0) & 0xf;
-	vsdb->c = (edid_offset[5] >> 4) & 0xf;
-	vsdb->d = (edid_offset[5] >> 0) & 0xf;
+	vsdb->a = (edid_offset[0] >> 4) & 0xf;
+	vsdb->b = (edid_offset[0] >> 0) & 0xf;
+	vsdb->c = (edid_offset[1] >> 4) & 0xf;
+	vsdb->d = (edid_offset[1] >> 0) & 0xf;
 	vsdb->valid = 1;
 
 	phy_addr = ((vsdb->a & 0xf) << 12) |
@@ -408,62 +408,6 @@ static void set_vsdb_dc_420_cap(struct rx_cap *prxcap,
 	prxcap->dc_30bit_420 = !!(edid_offset[6] & (1 << 0));
 	prxcap->dc_36bit_420 = !!(edid_offset[6] & (1 << 1));
 	prxcap->dc_48bit_420 = !!(edid_offset[6] & (1 << 2));
-}
-
-/* Special FBC check */
-static int check_fbc_special(u8 *edid_dat)
-{
-	if (edid_dat[250] == 0xfb && edid_dat[251] == 0x0c)
-		return 1;
-	else
-		return 0;
-}
-
-static int edid_parse_check_hdmi_vsdb(struct hdmitx_dev *hdev,
-			       u8 *buff)
-{
-	int ret = 0;
-	struct hdmitx_info *info = &hdev->hdmi_info;
-	u8  VSpecificBoundary, blockaddr, len;
-	int temp_addr = 0;
-
-	VSpecificBoundary = buff[2];
-
-	if (VSpecificBoundary < 4)
-		ret = -1;
-	blockaddr = CEA_DATA_BLOCK_COLLECTION_ADDR_1STP;
-	while (blockaddr < VSpecificBoundary) {
-		len = buff[blockaddr] & 0x1F;
-		if (((buff[blockaddr] & 0xE0) == VENDOR_TAG) &&
-			buff[blockaddr + 1] == 0x03 &&
-			buff[blockaddr + 2] == 0x0c &&
-			buff[blockaddr + 3] == 0x00)
-			break;
-		temp_addr = blockaddr + len + 1;
-		if (temp_addr >= VSpecificBoundary)
-			break;
-		blockaddr = blockaddr + len + 1;
-	}
-
-	set_vsdb_phy_addr(hdev, &info->vsdb_phy_addr, &buff[blockaddr]);
-	if ((check_fbc_special(&hdev->EDID_buf[0])) ||
-	    (check_fbc_special(&hdev->EDID_buf1[0])))
-		rx_edid_physical_addr(0, 0, 0, 0);
-	else
-		rx_edid_physical_addr(info->vsdb_phy_addr.a,
-				      info->vsdb_phy_addr.b,
-				      info->vsdb_phy_addr.c,
-				      info->vsdb_phy_addr.d);
-
-	if (temp_addr >= VSpecificBoundary) {
-		ret = -1;
-	} else {
-		if (buff[blockaddr + 1] != GET_OUI_BYTE0(HDMI_IEEE_OUI) ||
-		    buff[blockaddr + 2] != GET_OUI_BYTE1(HDMI_IEEE_OUI) ||
-		    buff[blockaddr + 3] != GET_OUI_BYTE2(HDMI_IEEE_OUI))
-			ret = -1;
-	}
-	return ret;
 }
 
 /* ----------------------------------------------------------- */
@@ -1702,9 +1646,17 @@ static void hdmitx21_edid_parse_hdmi14(struct rx_cap *prxcap,
 				     u8 *blockbuf,
 				     u8 count)
 {
+	struct hdmitx_dev *hdev = get_hdmitx21_device();
 	int idx = 0, tmp = 0;
+	struct hdmitx_info *info = &hdev->hdmi_info;
 
 	prxcap->ieeeoui = HDMI_IEEE_OUI;
+	set_vsdb_phy_addr(hdev, &info->vsdb_phy_addr, &blockbuf[offset + 3]);
+	rx_edid_physical_addr(info->vsdb_phy_addr.a,
+			info->vsdb_phy_addr.b,
+			info->vsdb_phy_addr.c,
+			info->vsdb_phy_addr.d);
+
 	prxcap->ColorDeepSupport =
 	(count > 5) ? blockbuf[offset + 5] : 0;
 	set_vsdb_dc_cap(prxcap);
@@ -2681,26 +2633,18 @@ int hdmitx21_edid_parse(struct hdmitx_dev *hdmitx_device)
 	}
 
 	for (i = 1 ; i <= blockcount ; i++) {
-		if (blockcount > 1 && i == 1) {
-			checksum = 0;	   /* ignore the block1 data */
-		} else {
-			if ((blockcount == 1 && i == 1) ||
-			    (blockcount > 1 && i == 2))
-				edid_parse_check_hdmi_vsdb(hdmitx_device,
-							   &EDID_buf[i * 128]);
-
-			for (j = 0, checksum = 0; j < 128 ; j++) {
-				checksum += EDID_buf[i * 128 + j];
-				checksum &= 0xFF;
-			}
-			if (checksum == 0) {
-				edid_monitorcapable861(hdmitx_device,
-						       EDID_buf[i * 128 + 3]);
-				ret_val =
-				edid_parsingceadb(hdmitx_device,
-						  &EDID_buf[i * 128]);
-			}
+		for (j = 0, checksum = 0; j < 128 ; j++) {
+			checksum += EDID_buf[i * 128 + j];
+			checksum &= 0xFF;
 		}
+		if (checksum == 0 && EDID_buf[i * 128] == 2 && EDID_buf[i * 128 + 1] == 3) {
+			edid_monitorcapable861(hdmitx_device,
+						   EDID_buf[i * 128 + 3]);
+			ret_val =
+			edid_parsingceadb(hdmitx_device,
+					  &EDID_buf[i * 128]);
+		}
+
 
 		hdmitx_edid_block_parse(hdmitx_device, &EDID_buf[i * 128]);
 	}
