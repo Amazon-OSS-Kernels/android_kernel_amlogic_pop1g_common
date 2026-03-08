@@ -106,6 +106,7 @@ bool hdmitx_chk_mode_attr_sup(hdmi_data_t *hdmi_data, char *mode, char *attr);
 void hdmitx_set_drm_pkt(struct master_display_info_s *data);
 void hdmitx_set_vsif_pkt(enum eotf_type type, enum mode_type tunnel_mode,
 	struct dv_vsif_para *data);
+const struct hdmi_timing *hdmitx21_match_dtd_timing(struct dtd *t);
 bool hdmi_sink_disp_mode_sup(struct input_hdmi_data *hdmi_data, char *disp_mode);	
 //hpd state used by externel module
 int hdmitx_get_hpd_state_ext(void);

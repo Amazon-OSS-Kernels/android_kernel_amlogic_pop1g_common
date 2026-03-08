@@ -38,18 +38,18 @@ typedef short INT16;
 #define STICKY0_REG (0xfe010000 + (0xb1 <<2))
 #define LCR_THERMAL_SHUTDOWN_MASK 0x7F0000
 
-int offset[NUM_VS][NUM_BTS_SENSORS] =  {{94800, 8650, 40200, 46000},     //bottom
-					{67000, -21700, 67000, 58500},   //back
-					{67000, -25800, 67000, -10500},  //top
-					{67000, -26000, 67000, -8220}};  //virtual
-int alpha[NUM_VS][NUM_BTS_SENSORS]  =  {{10, 807, 935, 700},
-					{0, 14, 417, 217},
-					{0, 679, 417, 1},
-					{0, 84, 417, 29}};
-int weight[NUM_VS][NUM_BTS_SENSORS] =  {{-302, 637, 304, 236},
-					{0, 592, 0, 21},
-					{0, 308, 0, 344},
-					{0, 302, 0, 325}};
+int offset[NUM_VS][NUM_BTS_SENSORS] =  {{57900, 59500, 26100, -6240},     //bottom
+					{57900, 59500, 33600, -4310},   //back
+					{57900, 63900, 67900, 16200},  //top
+					{60800, 54700, 52700, -3240}};  //virtual
+int alpha[NUM_VS][NUM_BTS_SENSORS]  =  {{0, 720, 344, 5},
+					{0, 720, 900, 677},
+					{0, 664, 2, 12},
+					{1, 721, 418, 313}};
+int weight[NUM_VS][NUM_BTS_SENSORS] =  {{0, 0, 241, 769},
+					{0, 0, 194, 787},
+					{0, -87, -224, 1290},
+					{-27, 41, 44, 885}};
 long off_temp[NUM_VS][NUM_BTS_SENSORS] = {{0, 0, 0, 0},
 					  {0, 0, 0, 0},
 					  {0, 0, 0, 0},
@@ -59,7 +59,7 @@ int threshold_temp[NUM_VS] = {55000, 55000, 55000, 55000};
 #define AUX_IN1_NTC (1)
 #define AUX_IN2_NTC (2)
 #define AUX_IN3_NTC (3)
-#define AUX_IN4_NTC (4)
+#define AUX_IN4_NTC (6)
 
 static int ntc_bts_read_temp(int i);
 
@@ -118,10 +118,10 @@ static bool check_zones(void)
 
 	for (i = 0; i < NUM_VS; i++) {
 		ret = get_zone_temperature(i, &zone_temp);
-		//printf("----> zone_temp is %d\n", zone_temp);
+		printf("----> zone_temp is %d\n", zone_temp);
 		if (zone_temp >= threshold_temp[i]) {
-			//printf("temp for zone %d is %d which is larger than the threshold of %d\n",
-			//	i, zone_temp, threshold_temp[i]);
+			printf("temp for zone %d is %d which is larger than the threshold of %d\n",
+				i, zone_temp, threshold_temp[i]);
 			return true;
 		}
 	}

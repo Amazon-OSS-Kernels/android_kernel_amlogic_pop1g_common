@@ -307,9 +307,6 @@ int board_late_init(void)
 	hdev = get_hdmitx21_device();
 	hdp_st = hdev->hwop.get_hpd_state();
 #endif
-	char *hdmimode;
-	hdmimode = get_logoparam_value("logoparam.var.hdmi_mode");
-	printf("do_hpd_detect: hdmimode=%s\n", hdmimode);
 #ifdef CONFIG_AML_VPP
 	vpp_init();
 #endif
