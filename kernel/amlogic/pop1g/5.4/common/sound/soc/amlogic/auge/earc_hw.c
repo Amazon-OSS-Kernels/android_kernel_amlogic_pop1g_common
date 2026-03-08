@@ -89,7 +89,7 @@ void earcrx_cmdc_init(struct regmap *top_map, bool en, bool rx_dmac_sync_int, bo
 			   0x4  << 0    /* earcrx_cmdcrx_hystrim */
 			  );
 		mmio_write(top_map, EARCRX_ANA_CTRL1,
-				 0x1 << 11 | 0x1 << 10 | 0x8 << 4 | 0x8 << 0);
+				 0x1 << 16 | 0x1 << 11 | 0x1 << 10 | 0x8 << 4 | 0x8 << 0);
 	} else {
 		mmio_write(top_map, EARCRX_ANA_CTRL0,
 			   en  << 31 | /* earcrx_en_d2a */
