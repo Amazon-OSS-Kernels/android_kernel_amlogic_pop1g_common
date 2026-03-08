@@ -105,7 +105,8 @@ sig_err:
 static int dolby_fw_decrypt(struct dolby_fw_args *info)
 {
 	int ret = -1;
-	int i, data_size, size, process_size;
+	int process_size;
+	unsigned int i, data_size, size;
 
 	if (info->src_len != info->dest_len) {
 		pr_err("%s:%d: args are error!\n",
@@ -122,7 +123,7 @@ static int dolby_fw_decrypt(struct dolby_fw_args *info)
 		else
 			process_size = data_size - size;
 
-		if (process_size > mem_size)
+		if (process_size > mem_size || process_size <= 0)
 			goto err;
 		ret = copy_from_user(sharemem_in_base,
 				(void *)(uintptr_t)(info->src_addr + size),
@@ -161,7 +162,8 @@ err:
 static int dolby_fw_verify(struct dolby_fw_args *info)
 {
 	int ret = -1;
-	int i, data_size, size, process_size, cnt;
+	int process_size;
+	unsigned int i, data_size, size, cnt;
 	unsigned char pre_shared[32];
 
 	if (info->dest_len < 0x20) {
@@ -199,7 +201,7 @@ static int dolby_fw_verify(struct dolby_fw_args *info)
 	}
 
 	process_size = data_size - size;
-	if (process_size) {
+	if (process_size > 0) {
 		if (process_size > mem_size)
 			goto err2;
 		ret = copy_from_user(sharemem_in_base,
