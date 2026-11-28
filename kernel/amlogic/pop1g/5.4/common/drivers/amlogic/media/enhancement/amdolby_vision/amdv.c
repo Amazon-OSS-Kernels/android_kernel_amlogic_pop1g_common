@@ -547,6 +547,7 @@ struct dv_inst_s dv_inst[NUM_IPCORE1];
 static int last_unmap_id;
 static int hdmi_inst_id;
 int hdmi_path_id;
+enum priority_mode_enum pri_mode = V_PRIORITY;
 
 static int force_two_valid;
 module_param(force_two_valid, int, 0664);
@@ -7397,16 +7398,14 @@ int amdv_parse_metadata_v1(struct vframe_s *vf,
 			pri_mode = V_PRIORITY;
 	} else {
 		/* audo mode:check video/graphics priority on the fly */
-		if (get_video_enabled() && is_graphics_output_off())
+		if (get_video_enabled())
 			pri_mode = V_PRIORITY;
 		else
 			pri_mode = G_PRIORITY;
 		/*user debug mode*/
-		if (force_priority > 0)
-			dolby_vision_graphics_priority = force_priority;
-		if (dolby_vision_graphics_priority == 1)
+		if (force_priority == 1)
 			pri_mode = G_PRIORITY;
-		else if (dolby_vision_graphics_priority == 2)
+		else if (force_priority == 2)
 			pri_mode = V_PRIORITY;
 	}
 
@@ -7840,7 +7839,6 @@ int amdv_parse_metadata_v2_stb(struct vframe_s *vf,
 	unsigned int current_mode = dolby_vision_mode;
 	u32 target_lumin_max = 0;
 	enum input_mode_enum input_mode = IN_MODE_OTT;
-	enum priority_mode_enum pri_mode = V_PRIORITY;
 	enum input_mode_enum cur_input_mode = IN_MODE_OTT;
 	u32 graphic_min = 50; /* 0.0001 */
 	static u32 graphic_max = 100; /* 1 */
@@ -8823,17 +8821,22 @@ int amdv_parse_metadata_v2_stb(struct vframe_s *vf,
 			pri_mode = V_PRIORITY;
 	} else {
 		/*auto mode: check video/graphics priority on the fly */
-		if (get_video_enabled() && is_graphics_output_off())
+		if (get_video_enabled())
 			pri_mode = V_PRIORITY;
 		else
 			pri_mode = G_PRIORITY;
 		/*user debug mode*/
-		if (force_priority > 0)
-			dolby_vision_graphics_priority = force_priority;
-		if (dolby_vision_graphics_priority == 1)
+		if (force_priority == 1)
 			pri_mode = G_PRIORITY;
-		else if (dolby_vision_graphics_priority == 2)
+		else if (force_priority == 2)
 			pri_mode = V_PRIORITY;
+
+		/*video priority only valid in sink-led,set to graphic pri when in other mode*/
+		if (dst_format != FORMAT_DOVI ||
+		    (dst_format == FORMAT_DOVI &&
+		    (dolby_vision_ll_policy >= DOLBY_VISION_LL_YUV422 ||
+		    (dolby_vision_flags & FLAG_FORCE_DV_LL))))
+			pri_mode = G_PRIORITY;
 	}
 
 	if (dst_format == FORMAT_DOVI) {
@@ -8910,7 +8913,6 @@ int amdv_parse_metadata_v2_stb(struct vframe_s *vf,
 			new_m_dovi_setting.set_target_max_lum =
 			amdv_target_max[src_format][dst_format] * 10000;
 	}
-	new_m_dovi_setting.set_priority = pri_mode;
 	new_m_dovi_setting.input[IPCORE2_ID].video_width = dv_cert_graphic_width;
 	new_m_dovi_setting.input[IPCORE2_ID].video_height = dv_cert_graphic_height;
 	dv_core1[vd_path].amdv_setting_video_flag = video_frame;
@@ -8999,6 +9001,13 @@ int amdv_control_path(struct vframe_s *vf, struct vframe_s *vf_2)
 		p_funcs_stb->multi_control_path(&invalid_m_dovi_setting);
 		osd_onoff_changed = false;
 	}
+
+	if (new_m_dovi_setting.set_priority != pri_mode) {
+		pr_dv_dbg("pri_mode changed %d=>%d\n", new_m_dovi_setting.set_priority, pri_mode);
+		p_funcs_stb->multi_control_path(&invalid_m_dovi_setting);
+		new_m_dovi_setting.set_priority = pri_mode;
+	}
+
 	if (enable_multi_core1) {
 		for (i = 0; i < new_m_dovi_setting.num_video; i++) {
 			if (force_two_valid) {
@@ -11127,6 +11136,9 @@ static int amdolby_vision_process_v2_stb
 									 1, false, false)) {
 						amdv_set_toggle_flag(1);
 						need_cp = true;
+						pr_dv_dbg("vd1 off, reset cp\n");
+						p_funcs_stb->multi_control_path
+							(&invalid_m_dovi_setting);
 					}
 				}
 			}
@@ -11139,6 +11151,9 @@ static int amdolby_vision_process_v2_stb
 									1, false, false)) {
 						amdv_set_toggle_flag(1);
 						need_cp = true;
+						pr_dv_dbg("vd2 off, reset cp\n");
+						p_funcs_stb->multi_control_path
+							(&invalid_m_dovi_setting);
 					}
 				}
 			}
@@ -11175,8 +11190,12 @@ static int amdolby_vision_process_v2_stb
 					need_cp = true;
 				}
 			}
-			if (need_cp)
+			if (need_cp) {
+				pr_dv_dbg("vd1 off, reset cp\n");
+						p_funcs_stb->multi_control_path
+							(&invalid_m_dovi_setting);
 				amdv_control_path(vf, vf_2);
+			}
 		}
 	}
 

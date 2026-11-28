@@ -263,12 +263,12 @@ config AT91_CF
 	  Say Y here to support the CompactFlash controller on AT91 chips.
 	  Or choose M to compile the driver as a module named "at91_cf".
 
-config ELECTRA_CF
-	tristate "Electra CompactFlash Controller"
+config abc123_CF
+	tristate "abc123 CompactFlash Controller"
 	depends on PCMCIA && PPC_PASEMI
 	help
 	  Say Y here to support the CompactFlash controller on the
-	  PA Semi Electra eval board.
+	  PA Semi abc123 eval board.
 
 config PCCARD_NONSTATIC
 	bool
