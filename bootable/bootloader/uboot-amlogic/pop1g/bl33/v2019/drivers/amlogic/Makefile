@@ -13,3 +13,5 @@ obj-$(CONFIG_MESON_LEDS_STATE_CONTROL) += leds/
 obj-$(CONFIG_MESON_IR) += ir/
 
 obj-$(CONFIG_MESON_PSTORE) += pstore/
+
+obj-$(CONFIG_AMLOGIC_TEE) += tee/

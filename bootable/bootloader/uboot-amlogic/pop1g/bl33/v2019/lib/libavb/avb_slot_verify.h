@@ -287,6 +287,9 @@ typedef struct {
 } AvbSlotVerifyData;
 
 extern uint8_t boot_key_hash[AVB_SHA256_DIGEST_SIZE];
+extern uint8_t vendor_salt[AVB_SHA256_DIGEST_SIZE];
+extern uint8_t vendor_hash[AVB_SHA256_DIGEST_SIZE];
+extern uint8_t system_hash[AVB_SHA256_DIGEST_SIZE];
 
 /* Calculates a digest of all vbmeta images in |data| using
  * the digest indicated by |digest_type|. Stores the result

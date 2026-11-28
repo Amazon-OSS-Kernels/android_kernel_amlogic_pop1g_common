@@ -48,6 +48,7 @@
 #define EFUSE_USER_MAX    0x82000033
 #define EFUSE_OBJ_READ    0x8200003B
 #define EFUSE_OBJ_WRITE   0x8200003C
+#define SAVE_KERNEL_HASH  0x820000c2
 #define EFUSE_READ_CALI    0x8200003D
 #define EFUSE_READ_CALI_ITEM    0x8200003E
 	#define EFUSE_CALI_SUBITEM_WHOBURN       0x100
@@ -189,4 +190,5 @@ void set_boot_first_timeout(uint64_t arg0);
 int bl31_get_cornerinfo(uint8_t *outbuf, int size);
 int32_t set_boot_params(const keymaster_boot_params*);
 int32_t get_avbkey_from_fip(uint8_t *buf, uint32_t buflen);
+int save_kernel_hash(uint8_t *buff);
 #endif

@@ -13,6 +13,7 @@
 #include <asm/arch/bl31_apis.h>
 #include <amlogic/cpu_id.h>
 #include <asm/arch/secure_apb.h>
+#include <linux/arm-smccc.h>
 
 static long sharemem_input_base;
 static long sharemem_output_base;
@@ -773,4 +774,21 @@ int32_t get_avbkey_from_fip(uint8_t *buf, uint32_t buflen)
 		memcpy(buf, (const void *)sharemem_output_base, retlen);
 
 	return ret;
+}
+
+int save_kernel_hash(uint8_t *buff)
+{
+	int rc = -1;
+	struct arm_smccc_res res;
+
+	if (!sharemem_input_base)
+		sharemem_input_base =
+			get_sharemem_info(GET_SHARE_MEM_INPUT_BASE);
+
+	memcpy((void *)sharemem_input_base, buff, 32);
+
+	arm_smccc_smc(SAVE_KERNEL_HASH, sharemem_input_base, 0, 0, 0, 0, 0, 0, &res);
+
+	rc = res.a0;
+	return rc;
 }

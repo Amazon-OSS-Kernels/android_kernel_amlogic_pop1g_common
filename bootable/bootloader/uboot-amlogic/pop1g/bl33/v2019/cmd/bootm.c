@@ -28,6 +28,7 @@
 #include <amlogic/aml_efuse.h>
 #include <version.h>
 #include <amlogic/image_check.h>
+#include <amlogic/tee_aml.h>
 
 #if defined(UFBL_FEATURE_SECURE_BOOT)
 #include "amzn_secure_boot.h"
@@ -315,6 +316,7 @@ int do_bootm(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		if (out_data) {
 			keymaster_boot_params boot_params;
 			const int is_dev_unlocked = is_device_unlocked();
+			tee_save_hash_info(is_dev_unlocked, vendor_salt, system_hash, vendor_hash);
 
 			boot_params.device_locked = is_dev_unlocked? 0: 1;
 			if (is_dev_unlocked) {

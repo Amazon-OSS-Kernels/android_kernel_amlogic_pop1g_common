@@ -429,6 +429,27 @@ static int do_image_read_dtb(cmd_tbl_t *cmdtp, int flag, int argc, char * const 
     return iRet;
 }
 
+#include <u-boot/sha256.h>
+#include <asm/arch/bl31_apis.h>
+
+static void aml_save_kernel_hash(unsigned char *buf, int size)
+{
+	unsigned char sha[32] = {};
+
+	//printf("%s, buf:%p, size:%d\n", __func__, buf, size);
+	sha256_csum_wd(buf, size, sha, 0);
+	save_kernel_hash(sha);
+#if 0
+	printf("sha:\n");
+	printf("%02x %02x %02x %02x %02x %02x %02x %02x  %02x %02x %02x %02x %02x %02x %02x %02x\n",
+		sha[0], sha[1], sha[2], sha[3], sha[4], sha[5], sha[6], sha[7],
+		sha[8], sha[9], sha[10], sha[11], sha[12], sha[13], sha[14], sha[15]);
+	printf("%02x %02x %02x %02x %02x %02x %02x %02x  %02x %02x %02x %02x %02x %02x %02x %02x\n",
+		sha[16], sha[17], sha[18], sha[19], sha[20], sha[21], sha[22], sha[23],
+		sha[24], sha[25], sha[26], sha[27], sha[28], sha[29], sha[30], sha[31]);
+#endif
+}
+
 static int do_image_read_kernel(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
     unsigned    kernel_size;
@@ -552,7 +573,7 @@ static int do_image_read_kernel(cmd_tbl_t *cmdtp, int flag, int argc, char * con
 		//because secure boot will use DMA which need disable MMU temp
 		//here must update the cache, otherwise nand will fail (eMMC is OK)
 		flush_cache((unsigned long)loadaddr, (unsigned long)actualbootimgsz);
-
+		aml_save_kernel_hash(loadaddr, actualbootimgsz);
 		return 0;
     }
     else {
@@ -644,6 +665,7 @@ static int do_image_read_kernel(cmd_tbl_t *cmdtp, int flag, int argc, char * con
 		 *here must update the cache, otherwise nand will fail (eMMC is OK)
 		 */
 		flush_cache((unsigned long)loadaddr, (unsigned long)actualbootimgsz);
+		aml_save_kernel_hash(loadaddr, actualbootimgsz);
 
 		/*
 		 *Android R need read vendor_boot partition

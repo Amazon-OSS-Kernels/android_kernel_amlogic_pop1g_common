@@ -27,6 +27,9 @@
 #define VBMETA_MAX_SIZE (64 * 1024)
 
 uint8_t boot_key_hash[AVB_SHA256_DIGEST_SIZE];
+uint8_t vendor_salt[AVB_SHA256_DIGEST_SIZE];
+uint8_t vendor_hash[AVB_SHA256_DIGEST_SIZE];
+uint8_t system_hash[AVB_SHA256_DIGEST_SIZE];
 
 static AvbSlotVerifyResult initialize_persistent_digest(
     AvbOps* ops,
@@ -574,7 +577,9 @@ static AvbSlotVerifyResult load_and_verify_vbmeta(
   bool is_main_vbmeta;
   bool look_for_vbmeta_footer;
   AvbVBMetaData* vbmeta_image_data = NULL;
-
+	const uint8_t *desc_partition_name = NULL;
+	const uint8_t *desc_salt;
+	const uint8_t *desc_digest;
   ret = AVB_SLOT_VERIFY_RESULT_OK;
 
   avb_assert(slot_data != NULL);
@@ -1136,6 +1141,27 @@ static AvbSlotVerifyResult load_and_verify_vbmeta(
          * This is because the only processing here is to find the digest and
          * make it available on the kernel command line.
          */
+		desc_partition_name =
+		((const uint8_t *)descriptors[n]) + sizeof(AvbHashtreeDescriptor);
+		desc_salt = desc_partition_name + hashtree_desc.partition_name_len;
+
+		if (!avb_safe_memcmp(desc_partition_name, "system",
+			hashtree_desc.partition_name_len)) {
+			desc_digest = desc_salt + hashtree_desc.salt_len;
+
+			avb_memcpy(system_hash, desc_digest, hashtree_desc.root_digest_len);
+		}
+
+		if (!avb_safe_memcmp(desc_partition_name, "vendor",
+			hashtree_desc.partition_name_len)) {
+			avb_memcpy(vendor_salt, desc_salt, hashtree_desc.salt_len);
+
+			desc_digest = desc_salt + hashtree_desc.salt_len;
+
+			avb_memcpy(vendor_hash, desc_digest, hashtree_desc.root_digest_len);
+		}
+
+
         if (hashtree_desc.root_digest_len == 0) {
           char part_name[AVB_PART_NAME_MAX_SIZE];
           size_t digest_len = 0;
